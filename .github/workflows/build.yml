@@ -28,12 +28,9 @@ jobs:
       # Debug build
       #   run: dotnet publish -r win-x64 --self-contained=false /p:PublishTrimmed=false netcore
 
-      # As a single file for the same platform as the released launcher, which replaces itself with a copy of that file.
+      # On net48, like the launcher in the releases.
       - name: Test the Dev updater
-        run: |
-          dotnet publish tests/DevSync.Tests -c Release -f netcoreapp3.1 -r win-x86 --self-contained true -p:PublishSingleFile=true
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          ./tests/DevSync.Tests/bin/Release/netcoreapp3.1/win-x86/publish/DevSync.Tests.exe
+        run: dotnet run --project tests/DevSync.Tests -c Release -f net48
 
       - name: Build & Publish
         run: dotnet publish -r win-x64 --configuration Release netcore

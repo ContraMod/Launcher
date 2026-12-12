@@ -1,9 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!--
-    Run with: dotnet run -f net48
-    The build workflow publishes it for netcoreapp3.1 as a single file, like the released launcher, and runs that.
-  -->
+  <!-- Run with: dotnet run -f net48   (or netcoreapp3.1, for the launcher that the build workflow makes) -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFrameworks>net48;netcoreapp3.1</TargetFrameworks>
