@@ -36,6 +36,7 @@
             this.QSCheckBox = new Contra.ContraCheckBox();
             this.GOCheckBox = new Contra.ContraCheckBox();
             this.D3D9CheckBox = new Contra.ContraCheckBox();
+            this.DevCheckBox = new Contra.ContraCheckBox();
             this.MStandard = new Contra.ContraRadioButton();
             this.WinCheckBox = new Contra.ContraCheckBox();
             this.DefaultPics = new Contra.ContraRadioButton();
@@ -141,6 +142,14 @@
             this.QSCheckBox.ForeColor = System.Drawing.Color.White;
             this.QSCheckBox.Name = "QSCheckBox";
             this.QSCheckBox.UseVisualStyleBackColor = false;
+            // 
+            // DevCheckBox
+            // 
+            resources.ApplyResources(this.DevCheckBox, "DevCheckBox");
+            this.DevCheckBox.BackColor = System.Drawing.Color.Transparent;
+            this.DevCheckBox.ForeColor = System.Drawing.Color.White;
+            this.DevCheckBox.Name = "DevCheckBox";
+            this.DevCheckBox.UseVisualStyleBackColor = false;
             // 
             // D3D9CheckBox
             // 
@@ -797,6 +806,7 @@
             this.Controls.Add(this.QSCheckBox);
             this.Controls.Add(this.GOCheckBox);
             this.Controls.Add(this.D3D9CheckBox);
+            this.Controls.Add(this.DevCheckBox);
             this.Controls.Add(this.WinCheckBox);
             this.Controls.Add(this.ExitBtnSm);
             this.Controls.Add(this.MinBtnSm);
@@ -845,6 +855,7 @@
         private Contra.ContraCheckBox QSCheckBox;
         private Contra.ContraCheckBox GOCheckBox;
         private Contra.ContraCheckBox D3D9CheckBox;
+        private Contra.ContraCheckBox DevCheckBox;
         private Contra.ContraRadioButton MStandard;
         private Contra.ContraRadioButton MNew;
         private Contra.ContraCheckBox WinCheckBox;

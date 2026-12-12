@@ -93,7 +93,15 @@ namespace Contra
             }
 
             DelTmpChunk();
+
+            devUpdater = new DevSync.DevUpdater(this, DevCheckBox, DevSync.LauncherSwap.GameFolder);
         }
+
+        /// <summary>The Dev checkbox and its update panel.</summary>
+        private readonly DevSync.DevUpdater devUpdater;
+
+        /// <summary>Set once the first update is over and startup has gone on to the game files and options.</summary>
+        private bool startupContinued = false;
 
         //**********DRAG FORM CODE START**********
         const int WM_NCLBUTTONDBLCLK = 0xA3;
@@ -275,6 +283,13 @@ namespace Contra
 
         private async Task UpdateLogic()
         {
+            // With Dev on, the launcher comes from the Dev folder too, not from the releases.
+            if (devUpdater.Enabled)
+            {
+                await devUpdater.StartAsync();
+                return;
+            }
+
             await httpSemaphore.WaitAsync();
             try
             {
@@ -361,6 +376,7 @@ namespace Contra
                     toolTip1.SetToolTip(WinCheckBox, "Starts Contra in a window instead of full screen.");
                     toolTip1.SetToolTip(QSCheckBox, "Disables intro and shellmap (game starts up faster).");
                     toolTip1.SetToolTip(D3D9CheckBox, "Starts the game on a plain Direct3D 9 device instead of Direct3D 9Ex. Try it if the game misbehaves on your setup.");
+                    toolTip1.SetToolTip(DevCheckBox, "Keeps the game up to date with a synced Dev folder. Ticking it asks where that folder is.");
                     toolTip1.SetToolTip(DonateBtn, "Donate to Contra Project Team.");
                     toolTip1.SetToolTip(linkYouTubePred, "Visit PredatoR's YouTube channel.");
                     toolTip1.SetToolTip(linkYouTubeDce, "Visit dce's YouTube channel.");
@@ -393,6 +409,7 @@ namespace Contra
                     toolTip1.SetToolTip(WinCheckBox, "Запуск Contra в режиме окна вместо полноэкранного.");
                     toolTip1.SetToolTip(QSCheckBox, "Отключает интро и шелмапу (игра запускается быстрее).");
                     toolTip1.SetToolTip(D3D9CheckBox, "Запускает игру на обычном Direct3D 9 вместо Direct3D 9Ex. Попробуйте, если игра работает неправильно.");
+                    toolTip1.SetToolTip(DevCheckBox, "Обновляет игру из синхронизированной папки Dev. При включении нужно указать эту папку.");
                     toolTip1.SetToolTip(DonateBtn, "Оформить донат команде проекта.");
                     toolTip1.SetToolTip(linkYouTubePred, "Посетите канал PredatoR на YouTube.");
                     toolTip1.SetToolTip(linkYouTubeDce, "Посетите канал Dce на YouTube.");
@@ -449,6 +466,7 @@ namespace Contra
                     toolTip1.SetToolTip(WinCheckBox, "Запускає Contra у віконному режимі замість повноекранного.");
                     toolTip1.SetToolTip(QSCheckBox, "Вимикає інтро і шелмапу (гра запускається швидше).");
                     toolTip1.SetToolTip(D3D9CheckBox, "Запускає гру на звичайному Direct3D 9 замість Direct3D 9Ex. Спробуйте, якщо гра працює неправильно.");
+                    toolTip1.SetToolTip(DevCheckBox, "Оновлює гру з синхронізованої папки Dev. Під час увімкнення потрібно вказати цю папку.");
                     toolTip1.SetToolTip(DonateBtn, "Оформити донат команді проекту.");
                     toolTip1.SetToolTip(linkYouTubePred, "Відвідайте YouTube-канал PredatoR.");
                     toolTip1.SetToolTip(linkYouTubeDce, "Відвідайте YouTube-канал Dce.");
@@ -505,6 +523,7 @@ namespace Contra
                     toolTip1.SetToolTip(WinCheckBox, "Стартира Contra в нов прозорец вместо на цял екран.");
                     toolTip1.SetToolTip(QSCheckBox, "Изключва интрото и анимираната карта (шелмапа). Играта стартира по-бързо.");
                     toolTip1.SetToolTip(D3D9CheckBox, "Стартира играта с обикновен Direct3D 9 вместо Direct3D 9Ex. Опитайте, ако играта не работи правилно.");
+                    toolTip1.SetToolTip(DevCheckBox, "Обновява играта от синхронизирана папка Dev. При включване трябва да посочите папката.");
                     toolTip1.SetToolTip(DonateBtn, "Направете дарение към разработчиците.");
                     toolTip1.SetToolTip(linkYouTubePred, "Посетете YouTube канала на PredatoR.");
                     toolTip1.SetToolTip(linkYouTubeDce, "Посетете YouTube канала на Dce.");
@@ -561,6 +580,7 @@ namespace Contra
                     toolTip1.SetToolTip(WinCheckBox, "Startet Contra in einem Fenster anstatt im Vollbild.");
                     toolTip1.SetToolTip(QSCheckBox, "Deaktiviert das Intro und die shellmap (Spiel startet schneller).");
                     toolTip1.SetToolTip(D3D9CheckBox, "Startet das Spiel mit einfachem Direct3D 9 statt Direct3D 9Ex. Probieren Sie es, wenn das Spiel Probleme macht.");
+                    toolTip1.SetToolTip(DevCheckBox, "Hält das Spiel mit einem synchronisierten Dev-Ordner aktuell. Beim Aktivieren wird nach dem Ordner gefragt.");
                     toolTip1.SetToolTip(DonateBtn, "Spende an das Contra-Team.");
                     toolTip1.SetToolTip(linkYouTubePred, "Besuchen Sie den YouTube-Kanal von PredatoR.");
                     toolTip1.SetToolTip(linkYouTubeDce, "Besuchen Sie den YouTube-Kanal von Dce.");
@@ -817,6 +837,8 @@ namespace Contra
         }
         private void LaunchBtn_Click(object sender, EventArgs e)
         {
+            if (!devUpdater.CanLaunch) return;
+
             // Either binary may be the one running: "generals" for the retail/.ctr swap, and
             // "generalszh" for the contraZH build. Checking only the first let a second copy start.
             Process[] generalsByName = Process.GetProcessesByName("generals");
@@ -1804,9 +1826,16 @@ namespace Contra
         {
             // Cancel any ongoing HTTP operations
             httpCancellationToken.Cancel();
-            
-            DeleteDuplicateFiles();
-            RenameBigToCtr();
+
+            // Closed before the first Dev update was through: startup has not switched the options over
+            // yet, so there is nothing to switch back.
+            if (devUpdater.Enabled && !startupContinued) return;
+
+            if (!devUpdater.RestartPending)
+            {
+                DeleteDuplicateFiles();
+                RenameBigToCtr();
+            }
 
             // Save CTR Options; Make ZH Options.ini active
             try
@@ -1822,7 +1851,7 @@ namespace Contra
             }
             catch { }
 
-            RemoveEnbWrapper();
+            if (!devUpdater.RestartPending) RemoveEnbWrapper();
 
             Properties.Settings.Default.LangEN = RadioEN.Checked;
             Properties.Settings.Default.LangRU = RadioRU.Checked;
@@ -2059,6 +2088,7 @@ namespace Contra
                 // Log the exception but don't show it to avoid interrupting the user
                 System.Diagnostics.Debug.WriteLine($"UpdateLogic error: {ex.Message}");
             }
+            startupContinued = true;
 
             // Cleanup old Launcher file after update
             if (File.Exists(launcherExecutingPath + @"\Contra_Launcher_ToDelete.exe"))

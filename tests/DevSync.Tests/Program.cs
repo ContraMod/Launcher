@@ -1,0 +1,664 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Drawing;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Threading;
+using System.Windows.Forms;
+
+namespace Contra.DevSync.Tests
+{
+    /// <summary>Runs the updater against small game and source folders made in the temp folder.</summary>
+    internal static class Program
+    {
+        private static readonly CancellationToken None = CancellationToken.None;
+        private static string root, source, game;
+        private static int passed;
+
+        private static string Archive { get { return Path.Combine(game, "!!!ContraX_Dev.big"); } }
+
+        [STAThread]
+        private static int Main(string[] args)
+        {
+            if (args.Length == 2 && args[0] == "--crash")
+            {
+                FileTransaction.Commit(Json.Read<FullPlan>(args[1]), None, i => { if (i == 0) Environment.Exit(71); });
+                return 72;
+            }
+            var others = GameProcesses.Others;
+            // The developer may well have the game or WorldBuilder open.
+            GameProcesses.Others = () => new List<string>();
+            string exe = Process.GetCurrentProcess().MainModule.FileName;
+            if (args.Length > 0 && args[0] == LauncherSwap.ApplyArgument) return LauncherSwap.Apply(Environment.GetCommandLineArgs());
+            if (Path.GetFileName(exe) == LauncherSwap.ExeName) return ActAsLauncher(args);
+
+            root = Path.Combine(Path.GetTempPath(), "DevSyncTests-" + Guid.NewGuid().ToString("N").Substring(0, 8));
+            try
+            {
+                Updating();
+                Programs(others);
+                Launchers();
+#if NETFRAMEWORK
+                Replacing(); // A netcoreapp3.1 exe is not one file until it is published, so it cannot be copied like this.
+#endif
+                OnlinePackages();
+                TurningOff();
+                Transactions();
+                SettingsAndState();
+                Interface();
+                Console.WriteLine("PASS TOTAL: " + passed);
+                return 0;
+            }
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine("FAILED after " + passed + ": " + ex);
+                return 1;
+            }
+            finally { Directory.Delete(root, true); }
+        }
+
+        private static void Test(string name, Action test)
+        {
+            try { test(); }
+            catch (Exception ex) { throw new Exception(name, ex); }
+            Console.WriteLine("PASS " + ++passed + ": " + name);
+        }
+
+        private static void Check(bool ok) { if (!ok) throw new Exception("Assertion failed"); }
+
+        private static T Throws<T>(Action action) where T : Exception
+        {
+            try { action(); }
+            catch (T ex) { return ex; }
+            throw new Exception("Expected " + typeof(T).Name);
+        }
+
+        private static string Put(string folder, string name, string text)
+        {
+            string path = Path.Combine(folder, name);
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            File.WriteAllText(path, text);
+            return path;
+        }
+
+        private static string Get(string name) { return File.ReadAllText(Path.Combine(game, name)); }
+        private static bool Exists(string name) { return File.Exists(Path.Combine(game, name)); }
+        private static string Hash(string path) { return Hashing.File(path, None); }
+
+        /// <summary>A fresh source folder, and a game folder that has not seen it yet.</summary>
+        private static void Start(string name)
+        {
+            source = Path.Combine(root, name, "source");
+            game = Path.Combine(root, name, "game");
+            Directory.CreateDirectory(game);
+            foreach (string folder in Paths.Roots) Put(source, folder + @"\test.dat", folder + "-v1");
+            Put(source, "Changelog.txt", "log-v1");
+            Put(source, "extra.big", "addon-v1");
+            Put(source, "generalszh.exe", "engine-v1");
+            Put(source, @"new-folder\sub\sample.dat", "extra-v1");
+            Put(source, @"__ContraUpdater\latest.json", "publisher file");
+            Put(source, "desktop.ini", "windows file");
+        }
+
+        private static DevSettings Settings() { return new DevSettings { SourcePath = source, QuietMilliseconds = 0, MinimumFreeBytes = 0, RequireDropboxRunning = false }; }
+
+        private static UpdateOutcome Run(DevSettings settings = null, Action beforeCommit = null, Action<int> afterFile = null, CancellationToken token = default(CancellationToken))
+        {
+            return FolderSync.Run(game, settings ?? Settings(), progress => { }, token, beforeCommit, afterFile);
+        }
+
+        private static List<string> Restore() { return FolderSync.Restore(game, progress => { }, None); }
+
+        private static int Backups() { return Directory.GetDirectories(Path.Combine(game, FileTransaction.BackupsPath)).Length; }
+
+        private static void Updating()
+        {
+            Start("updating");
+            Put(game, "personal.txt", "keep");
+            Test("Resources go into the Dev archive and everything else beside the game", () =>
+            {
+                Check(Run().Changed);
+                Check(BigArchive.Read(Archive).Select(e => e.Name).SequenceEqual(new[] { @"Art\test.dat", @"Data\test.dat", @"Maps\test.dat", @"Window\test.dat" }));
+                Check(Get(@"new-folder\sub\sample.dat") == "extra-v1" && Get("extra.big") == "addon-v1" && Get("generalszh.exe") == "engine-v1");
+                Check(!Directory.Exists(Path.Combine(game, "__ContraUpdater")) && !Exists("desktop.ini") && !Directory.Exists(Path.Combine(game, "Art")));
+            });
+            Test("Nothing is replaced when nothing changed", () =>
+            {
+                DateTime time = File.GetLastWriteTimeUtc(Archive);
+                int backups = Backups();
+                Check(!Run().Changed && File.GetLastWriteTimeUtc(Archive) == time && Backups() == backups);
+            });
+            Test("A changed resource gives a new archive and version", () =>
+            {
+                string before = Hash(Archive), build = Run().BuildId;
+                Put(source, @"Data\test.dat", "Data-v2");
+                var outcome = Run();
+                Check(outcome.Changed && outcome.BuildId != build && Hash(Archive) != before);
+            });
+            Test("An archive the player turned off stays off but is updated", () =>
+            {
+                File.Move(Path.Combine(game, "extra.big"), Path.Combine(game, "extra.ctr"));
+                Check(!Run().Changed);
+                Put(source, "extra.big", "addon-v2");
+                Check(Run().Changed && !Exists("extra.big") && Get("extra.ctr") == "addon-v2");
+                File.Move(Path.Combine(game, "extra.ctr"), Path.Combine(game, "extra.big"));
+                Check(!Run().Changed);
+            });
+            Test("An archive that comes turned off stays off until the player turns it on", () =>
+            {
+                Put(source, "option.ctr", "option-v1");
+                Check(Run().Changed && !Exists("option.big") && Get("option.ctr") == "option-v1" && !Run().Changed);
+                File.Move(Path.Combine(game, "option.ctr"), Path.Combine(game, "option.big"));
+                Check(!Run().Changed);
+                Put(source, "option.ctr", "option-v2");
+                Check(Run().Changed && !Exists("option.ctr") && Get("option.big") == "option-v2" && !Run().Changed);
+            });
+            Test("Having an archive both on and off stops the update", () =>
+            {
+                Put(game, "extra.ctr", "second copy");
+                Put(source, "extra.big", "addon-v3");
+                Throws<UpdateException>(() => Run());
+                Check(Get("extra.big") == "addon-v2");
+                File.Delete(Path.Combine(game, "extra.ctr"));
+                Run();
+            });
+            Test("A source that changes meanwhile leaves the installed version as it was", () =>
+            {
+                string archive = Hash(Archive), state = Get(FileTransaction.StatePath);
+                Put(source, @"Art\test.dat", "Art-v2");
+                Throws<UpdateException>(() => Run(null, () => Put(source, @"Window\test.dat", "Window-v2")));
+                Check(Hash(Archive) == archive && Get(FileTransaction.StatePath) == state);
+                Check(Run().Changed);
+            });
+            Test("A cancelled update changes nothing", () =>
+            {
+                string archive = Hash(Archive);
+                Put(source, @"Art\test.dat", "Art-v3");
+                Throws<OperationCanceledException>(() => Run(token: new CancellationToken(true)));
+                Check(Hash(Archive) == archive);
+            });
+            Test("A failure halfway puts every file back", () =>
+            {
+                string archive = Hash(Archive);
+                Throws<IOException>(() => Run(null, null, i => { throw new IOException("injected"); }));
+                Check(Hash(Archive) == archive && Run().Changed);
+            });
+            Test("Finished updates leave no temporary files", () => Check(Directory.GetDirectories(Path.Combine(game, FileTransaction.AreaName), "client-*").Length == 0));
+            Test("A file dropped from the source is moved to the backups", () =>
+            {
+                File.Delete(Path.Combine(source, @"new-folder\sub\sample.dat"));
+                Run();
+                Check(!Exists(@"new-folder\sub\sample.dat") && Directory.GetFiles(Path.Combine(game, FileTransaction.BackupsPath), "sample.dat", SearchOption.AllDirectories).Length == 1);
+            });
+            Test("A damaged archive is repaired without a new version", () =>
+            {
+                string expected = Hash(Archive);
+                File.WriteAllText(Archive, "damaged");
+                Check(Run().Changed && Hash(Archive) == expected);
+            });
+            Test("The player's own files are never touched", () => Check(Get("personal.txt") == "keep"));
+            Test("Two installations get the same archive and version", () =>
+            {
+                string first = Archive, build = Run().BuildId;
+                game = Path.Combine(root, @"updating\second");
+                Directory.CreateDirectory(game);
+                Check(Run().BuildId == build && Hash(first) == Hash(Archive));
+            });
+            Test("Unsuitable sources are refused", () =>
+            {
+                Throws<UpdateException>(() => FolderSync.ValidateSource(source, source));
+                Throws<UpdateException>(() => FolderSync.ValidateSource(Path.Combine(source, "game"), source));
+                Throws<UpdateException>(() => FolderSync.ValidateSource(game, Path.Combine(root, "missing")));
+                Throws<UpdateException>(() => FolderSync.ValidateSource(game, game + @"\..\.."));
+                string conflict = Put(source, @"Data\test (Someone's conflicted copy).dat", "x");
+                Throws<UpdateException>(() => Run());
+                File.Delete(conflict);
+                string settings = Put(source, DevSettings.FileName, "{}");
+                Throws<UpdateException>(() => Run());
+                File.Delete(settings);
+                string reserved = Put(source, FileTransaction.StatePath, "{}");
+                Throws<UpdateException>(() => Run());
+                Directory.Delete(Path.GetDirectoryName(reserved), true);
+                string merser = Put(source, @"__ContraUpdater\merser-release.json", "{}");
+                Throws<UpdateException>(() => Run());
+                File.Delete(merser);
+                var small = Settings();
+                small.MaximumSourceBytes = 1;
+                Throws<UpdateException>(() => Run(small));
+                Check(!Run().Changed);
+            });
+        }
+
+        private static void Programs(Func<List<string>> others)
+        {
+            Test("A running game, WorldBuilder or second launcher stops the update", () =>
+            {
+                foreach (string name in new[] { "generals", "generalszh", "GeneralsZH_SmartAttack", "WorldBuilderZH_Qt_D3D9", "contra_launcher" })
+                {
+                    GameProcesses.Others = () => new List<string> { "explorer", name };
+                    Throws<UpdateException>(() => Run());
+                }
+                GameProcesses.Others = () => new List<string> { "explorer" };
+                Run();
+            });
+            Test("This process itself does not count", () =>
+            {
+                string own = Process.GetCurrentProcess().ProcessName;
+                Check(others().Count(name => name == own) == Process.GetProcessesByName(own).Length - 1);
+            });
+        }
+
+        private static void Launchers()
+        {
+            Start("launchers");
+            string own = typeof(LauncherSwap).Assembly.Location;
+            Put(game, LauncherSwap.ExeName, "installed launcher");
+            Test("A launcher without the updater in the source is never installed", () =>
+            {
+                Put(source, LauncherSwap.ExeName, "old stock launcher");
+                var outcome = Run();
+                Check(outcome.Changed && outcome.PendingPlan == null && Get(LauncherSwap.ExeName) == "installed launcher" && !Run().Changed);
+            });
+            Test("Neither is one the older add-on patched", () =>
+            {
+                File.WriteAllBytes(Path.Combine(source, LauncherSwap.ExeName), File.ReadAllBytes(own).Concat(Encoding.ASCII.GetBytes("ContraDevSync.Patched.v1")).ToArray());
+                Check(Run().PendingPlan == null && Get(LauncherSwap.ExeName) == "installed launcher");
+            });
+            Test("A launcher with the updater waits for a restart, along with everything else", () =>
+            {
+                File.Copy(own, Path.Combine(source, LauncherSwap.ExeName), true);
+                Put(source, "Changelog.txt", "log-v2");
+                var outcome = Run();
+                Check(outcome.PendingPlan != null && Get(LauncherSwap.ExeName) == "installed launcher" && Get("Changelog.txt") == "log-v1");
+                FileTransaction.Commit(Json.Read<FullPlan>(outcome.PendingPlan), None);
+                Check(Hash(Path.Combine(game, LauncherSwap.ExeName)) == Hash(own) && Get("Changelog.txt") == "log-v2");
+                outcome = Run();
+                Check(!outcome.Changed && outcome.PendingPlan == null);
+            });
+            Test("It stays when Dev is turned off or drops it", () =>
+            {
+                File.Delete(Path.Combine(source, LauncherSwap.ExeName));
+                Run();
+                Check(Hash(Path.Combine(game, LauncherSwap.ExeName)) == Hash(own));
+                Restore();
+                Check(Hash(Path.Combine(game, LauncherSwap.ExeName)) == Hash(own));
+            });
+        }
+
+        private static Form Window()
+        {
+            var form = new Form { Name = "MainForm", FormBorderStyle = FormBorderStyle.None, ClientSize = new Size(800, 600), MinimumSize = new Size(800, 600), MaximumSize = new Size(800, 600), BackgroundImageLayout = ImageLayout.Center, ShowInTaskbar = false, Opacity = 0 };
+            form.Controls.Add(new Button { Name = "LaunchBtn" });
+            form.Controls.Add(new Button { Name = "DonateBtn", Enabled = false });
+            form.Controls.Add(new Button { Name = "ExitBtn" });
+            form.Controls.Add(new Label { Name = "versionLabel", Top = 555 });
+            form.Controls.Add(new Label { Name = "MOTD", Top = 578 });
+            form.Controls.Add(new CheckBox { Name = "DevCheckBox" });
+            return form;
+        }
+
+        private static Control Find(Form form, string name) { return form.Controls.Find(name, true).FirstOrDefault(); }
+
+        /// <summary>A copy of this program named Contra_Launcher.exe: what the real one does, as far as the updater goes.</summary>
+        private static int ActAsLauncher(string[] args)
+        {
+            string folder = LauncherSwap.GameFolder;
+            bool restarted = args.Contains(LauncherSwap.ResumeArgument);
+            Action<string> log = text => File.AppendAllText(Path.Combine(folder, "launcher.log"), text + "\n");
+            using (new System.Threading.Timer(state => { log("timeout"); Environment.Exit(9); }, null, 40000, Timeout.Infinite))
+            using (var form = Window())
+            {
+                // Without its source the restarted launcher can only get ready by way of the ticket.
+                if (restarted) Directory.Move(DevSettings.Load(folder).SourcePath, DevSettings.Load(folder).SourcePath + "-moved");
+                var updater = new DevUpdater(form, (CheckBox)Find(form, "DevCheckBox"), folder);
+                form.Shown += async (s, e) =>
+                {
+                    await updater.StartAsync();
+                    log((restarted ? "restarted" : "started") + " ready");
+                    form.Close();
+                };
+                Application.Run(form);
+                if (updater.RestartPending) log("replacing");
+            }
+            return 0;
+        }
+
+#if NETFRAMEWORK
+        private static void Replacing()
+        {
+            Start("replacing");
+            string own = Process.GetCurrentProcess().MainModule.FileName, installed = Path.Combine(game, LauncherSwap.ExeName), update = Path.Combine(source, LauncherSwap.ExeName), log = Path.Combine(game, "launcher.log");
+            Test("A running launcher is replaced and restarted, ready to play", () =>
+            {
+                File.Copy(own, installed);
+                File.WriteAllBytes(update, File.ReadAllBytes(own).Concat(Encoding.ASCII.GetBytes("a newer launcher")).ToArray());
+                string newer = Hash(update);
+                Settings().Save(game);
+                using (var launcher = Process.Start(new ProcessStartInfo(installed) { UseShellExecute = false, WorkingDirectory = game })) Check(launcher.WaitForExit(40000));
+                Pump(() => File.Exists(log) && File.ReadAllText(log).Contains("ready"));
+                Check(File.ReadAllText(log) == "replacing\nrestarted ready\n" && Hash(installed) == newer && Get("Changelog.txt") == "log-v1");
+                Check(Directory.GetFiles(Path.Combine(game, FileTransaction.AreaName), "resume-*").Length == 0);
+                // The folder can only be deleted once the helper and the new launcher are gone.
+                Pump(() => { try { Directory.Delete(game, true); return true; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } });
+            });
+        }
+#endif
+
+        private static void OnlinePackages()
+        {
+            Start("online");
+            Action<string, string> package = (folder, version) =>
+            {
+                string data = Put(root, "package.dat", version);
+                var file = new AssetFile { Name = @"Data\test.dat", FullPath = data, Size = new FileInfo(data).Length, Hash = Hash(data) };
+                string path = Path.Combine(folder, "genonline_zerohour@" + version + ".gpk");
+                File.Delete(path);
+                BigArchive.Build(new[] { file }, path, progress => { }, None);
+            };
+            Func<string> installed = () => string.Join(",", Directory.GetFiles(game, "*.gpk").Select(p => Path.GetFileNameWithoutExtension(p).Split('@')[1]).OrderBy(v => v));
+            Test("Only the newest online package is installed, replacing older ones", () =>
+            {
+                package(game, "2026.9.1");
+                package(source, "2026.10.2");
+                package(source, "2026.9.30");
+                Run();
+                Check(installed() == "2026.10.2" && !Run().Changed);
+                package(source, "2026.11.1");
+                Run();
+                Check(installed() == "2026.11.1");
+            });
+            Test("An older package that comes back is removed again", () =>
+            {
+                package(game, "2026.10.2");
+                Check(Run().Changed && installed() == "2026.11.1");
+            });
+            Test("A package that is still empty stops the update", () =>
+            {
+                BigArchive.Build(new AssetFile[0], Path.Combine(source, "genonline_zerohour@2026.12.1.gpk"), progress => { }, None);
+                Throws<UpdateException>(() => Run());
+                Check(installed() == "2026.11.1");
+                File.Delete(Path.Combine(source, "genonline_zerohour@2026.12.1.gpk"));
+            });
+            Test("The newest package stays when Dev is turned off", () =>
+            {
+                Restore();
+                Check(installed() == "2026.11.1");
+            });
+        }
+
+        private static void TurningOff()
+        {
+            Start("turning-off");
+            Put(game, "generalszh.exe", "player's engine");
+            Put(game, "extra.ctr", "player's addon");
+            Test("Turning Dev off brings back the previous files, also after several updates", () =>
+            {
+                Run();
+                Put(source, "generalszh.exe", "engine-v2");
+                Put(source, "extra.big", "addon-v2");
+                Run();
+                Check(Get("generalszh.exe") == "engine-v2" && Get("extra.ctr") == "addon-v2");
+                Check(Restore().Count == 0);
+                Check(Get("generalszh.exe") == "player's engine" && Get("extra.ctr") == "player's addon");
+                Check(!File.Exists(Archive) && !Exists("Changelog.txt") && !Exists("extra.big"));
+                Check(FullState.Load(game).Items.Count == 0);
+            });
+            Test("Turning it on again installs everything again", () => Check(Run().Changed && Get("generalszh.exe") == "engine-v2" && !Run().Changed));
+            Test("A file changed since is kept and reported", () =>
+            {
+                Put(game, "Changelog.txt", "my notes");
+                Check(Restore().SequenceEqual(new[] { "Changelog.txt" }) && Get("Changelog.txt") == "my notes" && Get("generalszh.exe") == "player's engine");
+            });
+            Test("A program that Dev added is removed too", () =>
+            {
+                Start("turning-off-program");
+                Run();
+                Check(Restore().Count == 0 && !Exists("generalszh.exe"));
+            });
+            Test("An update may not remove a program the game needs", () =>
+            {
+                Run();
+                File.Delete(Path.Combine(source, "generalszh.exe"));
+                Throws<UpdateException>(() => Run());
+                Check(Get("generalszh.exe") == "engine-v1");
+            });
+        }
+
+        private static FullPlan SmallPlan(string name)
+        {
+            string folder = Path.Combine(root, name), id = Guid.NewGuid().ToString("N"), stage = Path.Combine(folder, FileTransaction.AreaName, "client-" + id);
+            var plan = new FullPlan { Game = folder, Stage = stage, Id = id, BuildId = "TEST", Fingerprint = "fixture" };
+            foreach (string file in new[] { "a.txt", "b.txt" })
+                plan.Files.Add(new PlannedFile { Target = file, Staged = file, PreviousHash = Hash(Put(folder, file, "old-" + file)), Hash = Hash(Put(stage, file, "new-" + file)) });
+            game = folder;
+            return plan;
+        }
+
+        private static bool Untouched() { return Get("a.txt") == "old-a.txt" && Get("b.txt") == "old-b.txt"; }
+
+        private static void Crash(FullPlan plan)
+        {
+            string path = Path.Combine(plan.Stage, "plan.json"), exe = Process.GetCurrentProcess().MainModule.FileName;
+            Json.Write(path, plan);
+            using (var child = Process.Start(new ProcessStartInfo(exe, "--crash \"" + path + "\"") { UseShellExecute = false, CreateNoWindow = true }))
+                Check(child.WaitForExit(20000) && child.ExitCode == 71);
+        }
+
+        private static void Transactions()
+        {
+            Test("A process killed halfway is undone on the next start", () =>
+            {
+                Crash(SmallPlan("crash"));
+                Check(Get("a.txt") == "new-a.txt" && Get("b.txt") == "old-b.txt");
+                Check(FileTransaction.Recover(game) && Untouched() && !FileTransaction.Recover(game));
+            });
+            Test("So is one killed after removing a file", () =>
+            {
+                var plan = SmallPlan("crash-removal");
+                plan.Files[0] = new PlannedFile { Target = "a.txt", PreviousHash = plan.Files[0].PreviousHash, Remove = true };
+                Crash(plan);
+                Check(!Exists("a.txt") && FileTransaction.Recover(game) && Untouched());
+            });
+            Test("A prepared file that was tampered with is not installed", () =>
+            {
+                var plan = SmallPlan("tampered");
+                File.AppendAllText(Path.Combine(plan.Stage, "a.txt"), "x");
+                Throws<IOException>(() => FileTransaction.Commit(plan, None));
+                Check(Untouched());
+            });
+            Test("A game file changed meanwhile is not overwritten", () =>
+            {
+                var plan = SmallPlan("external");
+                Put(game, "b.txt", "external");
+                Throws<IOException>(() => FileTransaction.Commit(plan, None));
+                Check(Get("a.txt") == "old-a.txt" && Get("b.txt") == "external");
+            });
+            Test("A plan cannot reach outside the game or into the updater's own files", () =>
+            {
+                var plan = SmallPlan("paths");
+                foreach (string target in new[] { @"..\escape", @"C:\escape", FileTransaction.AreaName + @"\active-full-update.json" })
+                {
+                    plan.Files[0].Target = target;
+                    Throws<IOException>(() => FileTransaction.Validate(plan));
+                }
+            });
+        }
+
+        private static void SettingsAndState()
+        {
+            string folder = Path.Combine(root, "settings");
+            Directory.CreateDirectory(folder);
+            Test("Dev is off for a player without settings", () => Check(!DevSettings.Load(folder).IsOn()));
+            Test("An installation of the older add-on stays on, with its folder", () =>
+            {
+                File.WriteAllText(Path.Combine(folder, DevSettings.FileName), "{\"Enabled\":true,\"UpdateMode\":\"LocalFolder\",\"FolderUrl\":\"\",\"SourcePath\":\"C:\\\\Dropbox\\\\!010\",\"Channel\":\"Dev\",\"MerserSourcePath\":\"\"}", new UTF8Encoding(true));
+                var settings = DevSettings.Load(folder);
+                Check(settings.IsOn() && settings.SourcePath == @"C:\Dropbox\!010");
+                Check(settings.TargetArchive == "!!!ContraX_Dev.big" && settings.QuietMilliseconds == 2000 && settings.RequireDropboxRunning);
+            });
+            Test("One that is set to Merser is left alone", () =>
+            {
+                File.WriteAllText(Path.Combine(folder, DevSettings.FileName), "{\"Enabled\":true,\"Channel\":\"Merser\"}");
+                Check(!DevSettings.Load(folder).IsOn());
+            });
+            Test("Saved settings are read back", () =>
+            {
+                var settings = DevSettings.Load(folder);
+                settings.TurnOn(@"D:\Some Folder");
+                settings.Save(folder);
+                settings = DevSettings.Load(folder);
+                Check(settings.IsOn() && settings.SourcePath == @"D:\Some Folder" && !settings.RequireDropboxRunning);
+            });
+            Test("Damaged or unsafe settings are refused", () =>
+            {
+                foreach (string text in new[] { "{", "", "{\"TargetArchive\":\"INIZH.big\"}", "{\"TargetArchive\":\"..\\\\!!!ContraX_Dev.big\"}", "{\"QuietMilliseconds\":-1}" })
+                {
+                    File.WriteAllText(Path.Combine(folder, DevSettings.FileName), text);
+                    Throws<IOException>(() => DevSettings.Load(folder));
+                }
+            });
+            Test("The state written by the older add-on is understood", () =>
+            {
+                Start("older-state");
+                string build = Run().BuildId;
+                var items = FullState.Load(game).Items;
+                // What JavaScriptSerializer writes, including the fields that are gone and the launcher it patched.
+                Func<string, string> text = value => value == null ? "null" : "\"" + value.Replace("\\", "\\\\") + "\"";
+                string json = "{\"Fingerprint\":" + text(FullState.Load(game).Fingerprint) + ",\"BuildId\":" + text(build) + ",\"UpdatedUtc\":\"2026-11-08T10:00:00.0000000Z\",\"Channel\":\"Dev\",\"DeltaVersion\":null,\"DeltaEndpoint\":\"\",\"SourceCount\":8,\"SourceBytes\":100,\"Items\":[" +
+                    string.Join(",", items.Select(i => "{\"Path\":" + text(i.Path) + ",\"Hash\":" + text(i.Hash) + ",\"OriginKnown\":true,\"OriginalHash\":null,\"OriginalBackup\":null}")) +
+                    ",{\"Path\":\"Contra_Launcher.exe\",\"Hash\":\"" + new string('a', 64) + "\",\"OriginKnown\":false,\"OriginalHash\":null,\"OriginalBackup\":null}]}";
+                File.WriteAllText(Path.Combine(game, FileTransaction.StatePath), json);
+                Put(game, LauncherSwap.ExeName, "this launcher");
+                string archive = Hash(Archive);
+                Check(Run().BuildId == build && Hash(Archive) == archive && Get(LauncherSwap.ExeName) == "this launcher" && !Run().Changed);
+                Check(FullState.Load(game).Items.Count == items.Count);
+            });
+        }
+
+        private static void Pump(Func<bool> until)
+        {
+            var clock = Stopwatch.StartNew();
+            while (!until())
+            {
+                Check(clock.Elapsed < TimeSpan.FromSeconds(20));
+                Application.DoEvents();
+                Thread.Sleep(10);
+            }
+        }
+
+        private static void Interface()
+        {
+            Start("interface");
+            Func<Form, bool> plain = form => form.ClientSize == new Size(800, 600) && form.MaximumSize == new Size(800, 600) && Find(form, "ContraUpdatePanel") == null && Find(form, "versionLabel").Top == 555 && Find(form, "MOTD").Top == 578 && form.BackgroundImageLayout == ImageLayout.Center;
+
+            Test("Without Dev the launcher looks and works as always", () =>
+            {
+                using (var form = Window())
+                {
+                    var toggle = (CheckBox)Find(form, "DevCheckBox");
+                    var updater = new DevUpdater(form, toggle, game);
+                    form.Show();
+                    Check(!updater.Enabled && updater.CanLaunch && !toggle.Checked && toggle.Visible && plain(form) && Find(form, "LaunchBtn").Enabled);
+                }
+            });
+            Test("With Dev the game can be launched once the update is through", () =>
+            {
+                Settings().Save(game);
+                using (var form = Window())
+                {
+                    var toggle = (CheckBox)Find(form, "DevCheckBox");
+                    var updater = new DevUpdater(form, toggle, game);
+                    form.Show();
+                    Check(updater.Enabled && toggle.Checked && !updater.CanLaunch && !Find(form, "LaunchBtn").Enabled && Find(form, "ExitBtn").Enabled);
+                    Check(form.ClientSize.Height == 716 && Find(form, "ContraUpdatePanel").Bottom < Find(form, "versionLabel").Top);
+                    var started = updater.StartAsync();
+                    Check(!updater.CanLaunch && !toggle.Enabled);
+                    Pump(() => started.IsCompleted);
+                    Check(updater.CanLaunch && Find(form, "LaunchBtn").Enabled && !Find(form, "DonateBtn").Enabled && toggle.Enabled && File.Exists(Archive));
+                }
+            });
+            Test("The panel keeps its place when the language is switched", () =>
+            {
+                using (var form = Window())
+                {
+                    var updater = new DevUpdater(form, (CheckBox)Find(form, "DevCheckBox"), game);
+                    form.Show();
+                    // The order in which the form's resources are applied, see applyResources in MainForm.
+                    form.BackgroundImageLayout = ImageLayout.Center;
+                    form.ClientSize = new Size(800, 600);
+                    form.MaximumSize = new Size(800, 600);
+                    form.MinimumSize = new Size(800, 600);
+                    Find(form, "versionLabel").Top = 555;
+                    Find(form, "MOTD").Top = 578;
+                    Application.DoEvents();
+                    Check(form.ClientSize.Height == 716 && form.BackgroundImageLayout == ImageLayout.None && Find(form, "versionLabel").Top == 670 && Find(form, "MOTD").Top == 692);
+                }
+            });
+            Test("A failed update keeps the game locked but can be retried", () =>
+            {
+                string conflict = Put(source, @"Data\test (conflicted copy).dat", "x");
+                using (var form = Window())
+                {
+                    var toggle = (CheckBox)Find(form, "DevCheckBox");
+                    var updater = new DevUpdater(form, toggle, game);
+                    form.Show();
+                    var started = updater.StartAsync();
+                    Pump(() => toggle.Enabled);
+                    Check(!started.IsCompleted && !updater.CanLaunch && !Find(form, "LaunchBtn").Enabled);
+                    File.Delete(conflict);
+                    Find(form, "ContraUpdatePanel").Controls.OfType<Button>().Single(b => b.Text == "Retry update").PerformClick();
+                    Pump(() => started.IsCompleted);
+                    Check(updater.CanLaunch);
+                }
+            });
+            Test("Closing the window during an update cancels it first", () =>
+            {
+                var slow = Settings();
+                slow.QuietMilliseconds = 10000;
+                slow.Save(game);
+                using (var form = Window())
+                {
+                    bool closed = false;
+                    form.FormClosed += (s, e) => closed = true;
+                    var updater = new DevUpdater(form, (CheckBox)Find(form, "DevCheckBox"), game);
+                    form.Show();
+                    updater.StartAsync();
+                    form.Close();
+                    Check(!closed);
+                    var clock = Stopwatch.StartNew();
+                    Pump(() => closed);
+                    Check(clock.Elapsed < TimeSpan.FromSeconds(5) && !updater.CanLaunch);
+                }
+            });
+            Test("Unticking Dev after a failed first update lets the launcher carry on as always", () =>
+            {
+                Start("unticking");
+                Put(source, @"Data\test (conflicted copy).dat", "x");
+                Settings().Save(game);
+                using (var form = Window())
+                {
+                    var toggle = (CheckBox)Find(form, "DevCheckBox");
+                    var updater = new DevUpdater(form, toggle, game);
+                    form.Show();
+                    var started = updater.StartAsync();
+                    Pump(() => toggle.Enabled);
+                    typeof(CheckBox).GetMethod("OnClick", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(toggle, new object[] { EventArgs.Empty });
+                    Pump(() => started.IsCompleted);
+                    Application.DoEvents();
+                    Check(!updater.Enabled && !toggle.Checked && updater.CanLaunch && plain(form) && Find(form, "LaunchBtn").Enabled && !DevSettings.Load(game).IsOn());
+                }
+            });
+            Test("Damaged settings turn Dev off instead of blocking the player", () =>
+            {
+                File.WriteAllText(Path.Combine(game, DevSettings.FileName), "{");
+                using (var form = Window())
+                {
+                    var updater = new DevUpdater(form, (CheckBox)Find(form, "DevCheckBox"), game);
+                    Check(!updater.Enabled && updater.CanLaunch && plain(form));
+                }
+            });
+        }
+    }
+}

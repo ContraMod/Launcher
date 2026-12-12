@@ -38,6 +38,15 @@ namespace Contra
         [STAThread]
         static void Main()
         {
+            // Started by the updater to replace the launcher, see LauncherSwap. The launcher is still
+            // closing at this point, so this has to come before the check for a running one.
+            string[] args = Environment.GetCommandLineArgs();
+            if (args.Length > 1 && args[1] == DevSync.LauncherSwap.ApplyArgument)
+            {
+                Environment.ExitCode = DevSync.LauncherSwap.Apply(args);
+                return;
+            }
+
             // Check if the config file is corrupt. If yes, reset it and continue.
             try
             {

@@ -282,6 +282,33 @@
   <data name="&gt;&gt;D3D9CheckBox.ZOrder" xml:space="preserve">
     <value>27</value>
   </data>
+  <data name="DevCheckBox.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="DevCheckBox.Location" type="System.Drawing.Point, System.Drawing">
+    <value>520, 180</value>
+  </data>
+  <data name="DevCheckBox.Size" type="System.Drawing.Size, System.Drawing">
+    <value>46, 17</value>
+  </data>
+  <data name="DevCheckBox.TabIndex" type="System.Int32, mscorlib">
+    <value>50</value>
+  </data>
+  <data name="DevCheckBox.Text" xml:space="preserve">
+    <value>Dev</value>
+  </data>
+  <data name="&gt;&gt;DevCheckBox.Name" xml:space="preserve">
+    <value>DevCheckBox</value>
+  </data>
+  <data name="&gt;&gt;DevCheckBox.Type" xml:space="preserve">
+    <value>Contra.ContraCheckBox, Contra_Launcher, Version=2.0.0.8, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;DevCheckBox.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;DevCheckBox.ZOrder" xml:space="preserve">
+    <value>27</value>
+  </data>
   <data name="GOCheckBox.AutoSize" type="System.Boolean, mscorlib">
     <value>True</value>
   </data>
