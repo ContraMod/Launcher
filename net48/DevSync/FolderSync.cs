@@ -108,6 +108,7 @@ namespace Contra.DevSync
                 report.Stage("Restoring previous files...");
                 var kept = new List<string>();
                 InStage(game, plan => Install(InstallPlan.Restore(plan, kept, token), report, token, null));
+                FileTransaction.DeleteReplaced(game);
                 return kept;
             }
         }
@@ -141,6 +142,7 @@ namespace Contra.DevSync
                 catch (IOException) { }
                 catch (UnauthorizedAccessException) { }
             }
+            FileTransaction.DeleteReplaced(game);
         }
 
         private static UpdateOutcome InStage(string game, Func<FullPlan, UpdateOutcome> work)
@@ -259,7 +261,9 @@ namespace Contra.DevSync
             if (installed != null)
             {
                 report.Stage("Starting Dropbox...");
-                Process.Start(new ProcessStartInfo(installed) { UseShellExecute = false }).Dispose();
+                // By way of Explorer, as Dropbox would otherwise run as administrator like the launcher.
+                string explorer = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe");
+                Process.Start(new ProcessStartInfo(explorer, "\"" + installed + "\"") { UseShellExecute = false }).Dispose();
                 for (int i = 0; i < 30; i++)
                 {
                     if (token.WaitHandle.WaitOne(500)) token.ThrowIfCancellationRequested();

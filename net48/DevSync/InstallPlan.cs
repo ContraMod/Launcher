@@ -105,7 +105,11 @@ namespace Contra.DevSync
             var onlineVersion = online == null ? null : OnlinePackage.VersionOf(online.Name);
             foreach (var old in prior.Items.Where(i => !installed.Contains(Canonical(i.Path))))
                 if (onlineVersion == null || OnlinePackage.VersionOf(old.Path) == null || OnlinePackage.VersionOf(old.Path) > onlineVersion)
-                    Retire(plan, old, false, token);
+                    // What cannot be taken out safely is the player's from now on. It must not stop this update and every later one.
+                    try { Retire(plan, old, token); }
+                    catch (UpdateException ex) { UpdateLog.Write(plan.Game, ex.Message); }
+            var program = plan.Files.FirstOrDefault(f => f.Remove && GamePrograms.Contains(f.Target, StringComparer.OrdinalIgnoreCase));
+            if (program != null) throw new UpdateException("The update removes a program the game needs: " + program.Target + ". Ask the developer to put it back.");
             foreach (string name in OnlinePackage.OlderInstalled(plan.Game, onlineVersion))
                 plan.Files.Add(new PlannedFile { Target = name, PreviousHash = Hashing.File(FileTransaction.Target(plan.Game, name), token), Remove = true });
 
@@ -121,7 +125,7 @@ namespace Contra.DevSync
             // The newest online package is needed to play online whether Dev is on or not.
             foreach (var old in FullState.Load(plan.Game).Items.Where(i => OnlinePackage.VersionOf(i.Path) == null))
             {
-                try { Retire(plan, old, true, token); }
+                try { Retire(plan, old, token); }
                 catch (UpdateException)
                 {
                     kept.Add(old.Path);
@@ -162,8 +166,8 @@ namespace Contra.DevSync
             if (previous != hash) plan.Files.Add(new PlannedFile { Target = target, Staged = staged, Hash = hash, PreviousHash = previous });
         }
 
-        /// <summary>Takes out a file that Dev installed, putting back the one it replaced. Removed files stay in the backups.</summary>
-        private static void Retire(FullPlan plan, InstalledItem old, bool removePrograms, CancellationToken token)
+        /// <summary>Takes out a file that Dev installed, putting back the one it replaced. Throws if the file has to stay.</summary>
+        private static void Retire(FullPlan plan, InstalledItem old, CancellationToken token)
         {
             if (LauncherFiles.Contains(old.Path, StringComparer.OrdinalIgnoreCase)) return;
             string name = InstalledName(plan.Game, old.Path), current = FileTransaction.HashOrNull(FileTransaction.Target(plan.Game, name), token);
@@ -172,7 +176,6 @@ namespace Contra.DevSync
             if (!old.OriginKnown) throw new UpdateException("It is not known whether this file was there before Dev, so it was kept: " + name);
             if (old.OriginalHash == null)
             {
-                if (!removePrograms && GamePrograms.Contains(name, StringComparer.OrdinalIgnoreCase)) throw new UpdateException("The update removes a program the game needs: " + name + ". It was kept.");
                 plan.Files.Add(new PlannedFile { Target = name, PreviousHash = current, Remove = true });
                 return;
             }

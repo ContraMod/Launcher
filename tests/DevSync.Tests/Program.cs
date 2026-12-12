@@ -40,9 +40,9 @@ namespace Contra.DevSync.Tests
                 Updating();
                 Programs(others);
                 Launchers();
-#if NETFRAMEWORK
-                Replacing(); // A netcoreapp3.1 exe is not one file until it is published, so it cannot be copied like this.
-#endif
+                // A netcoreapp3.1 exe can only be copied like the launcher once it is published as a single file.
+                if (File.Exists(Path.ChangeExtension(exe, ".dll"))) Console.WriteLine("SKIPPED: replacing a running launcher");
+                else Replacing();
                 OnlinePackages();
                 TurningOff();
                 Transactions();
@@ -111,7 +111,12 @@ namespace Contra.DevSync.Tests
 
         private static List<string> Restore() { return FolderSync.Restore(game, progress => { }, None); }
 
-        private static int Backups() { return Directory.GetDirectories(Path.Combine(game, FileTransaction.BackupsPath)).Length; }
+        /// <summary>The contents of the files in the backups, without the saved states.</summary>
+        private static string Backups()
+        {
+            return string.Join(",", Directory.GetFiles(Path.Combine(game, FileTransaction.BackupsPath), "*", SearchOption.AllDirectories)
+                .Where(f => !f.EndsWith(FileTransaction.StatePath)).Select(f => Path.GetFileName(f) == Path.GetFileName(Archive) ? "archive" : File.ReadAllText(f)).OrderBy(t => t));
+        }
 
         private static void Updating()
         {
@@ -127,8 +132,7 @@ namespace Contra.DevSync.Tests
             Test("Nothing is replaced when nothing changed", () =>
             {
                 DateTime time = File.GetLastWriteTimeUtc(Archive);
-                int backups = Backups();
-                Check(!Run().Changed && File.GetLastWriteTimeUtc(Archive) == time && Backups() == backups);
+                Check(!Run().Changed && File.GetLastWriteTimeUtc(Archive) == time && Backups() == "");
             });
             Test("A changed resource gives a new archive and version", () =>
             {
@@ -183,7 +187,8 @@ namespace Contra.DevSync.Tests
             {
                 string archive = Hash(Archive);
                 Throws<IOException>(() => Run(null, null, i => { throw new IOException("injected"); }));
-                Check(Hash(Archive) == archive && Run().Changed);
+                Check(Hash(Archive) == archive && Directory.Exists(Path.Combine(game, FileTransaction.AreaName, "rejected")));
+                Check(Run().Changed && !Directory.Exists(Path.Combine(game, FileTransaction.AreaName, "rejected")));
             });
             Test("Finished updates leave no temporary files", () => Check(Directory.GetDirectories(Path.Combine(game, FileTransaction.AreaName), "client-*").Length == 0));
             Test("A file dropped from the source is moved to the backups", () =>
@@ -205,6 +210,41 @@ namespace Contra.DevSync.Tests
                 game = Path.Combine(root, @"updating\second");
                 Directory.CreateDirectory(game);
                 Check(Run().BuildId == build && Hash(first) == Hash(Archive));
+            });
+            Test("A file the player changed stays when Dev drops it, and stops no update", () =>
+            {
+                Start("dropped");
+                Run();
+                Put(game, "Changelog.txt", "my notes");
+                Put(game, "generalszh.exe", "my engine");
+                File.Delete(Path.Combine(source, "Changelog.txt"));
+                File.Delete(Path.Combine(source, "generalszh.exe"));
+                Check(Run().Changed && Get("Changelog.txt") == "my notes" && Get("generalszh.exe") == "my engine" && !Run().Changed);
+                Check(Get(FileTransaction.AreaName + @"\update.log").Contains("so it was kept: Changelog.txt"));
+            });
+            Test("Read-only game files are updated and put back like any other", () =>
+            {
+                Start("read-only");
+                string engine = Put(game, "generalszh.exe", "player's engine");
+                File.SetAttributes(engine, FileAttributes.ReadOnly);
+                Run();
+                Check(Get("generalszh.exe") == "engine-v1");
+                foreach (string name in new[] { "generalszh.exe", "Changelog.txt", Path.GetFileName(Archive) }) File.SetAttributes(Path.Combine(game, name), FileAttributes.ReadOnly);
+                File.Delete(Path.Combine(source, "Changelog.txt"));
+                Put(source, "generalszh.exe", "engine-v2");
+                Put(source, @"Data\test.dat", "Data-v2");
+                Run();
+                Check(Get("generalszh.exe") == "engine-v2" && !Exists("Changelog.txt") && Restore().Count == 0 && Get("generalszh.exe") == "player's engine");
+            });
+            Test("A game folder behind a link is refused with the reason", () =>
+            {
+                string real = game, link = real + "-link";
+                using (var mklink = Process.Start(new ProcessStartInfo("cmd.exe", "/c mklink /J \"" + link + "\" \"" + real + "\"") { UseShellExecute = false, CreateNoWindow = true })) mklink.WaitForExit();
+                game = link;
+                try { Check(Throws<UpdateException>(() => Run()).Message.Contains(link)); }
+                finally { Directory.Delete(link); }
+                game = real;
+                Check(Run().Changed);
             });
             Test("Unsuitable sources are refused", () =>
             {
@@ -235,7 +275,7 @@ namespace Contra.DevSync.Tests
         {
             Test("A running game, WorldBuilder or second launcher stops the update", () =>
             {
-                foreach (string name in new[] { "generals", "generalszh", "GeneralsZH_SmartAttack", "WorldBuilderZH_Qt_D3D9", "contra_launcher" })
+                foreach (string name in new[] { "generals", "generalszh", "game.dat", "GeneralsZH_SmartAttack", "WorldBuilderZH_Qt_D3D9", "contra_launcher" })
                 {
                     GameProcesses.Others = () => new List<string> { "explorer", name };
                     Throws<UpdateException>(() => Run());
@@ -325,7 +365,6 @@ namespace Contra.DevSync.Tests
             return 0;
         }
 
-#if NETFRAMEWORK
         private static void Replacing()
         {
             Start("replacing");
@@ -344,7 +383,6 @@ namespace Contra.DevSync.Tests
                 Pump(() => { try { Directory.Delete(game, true); return true; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } });
             });
         }
-#endif
 
         private static void OnlinePackages()
         {
@@ -417,8 +455,37 @@ namespace Contra.DevSync.Tests
                 Run();
                 Check(Restore().Count == 0 && !Exists("generalszh.exe"));
             });
+            Test("Replaced Dev files are deleted, the player's own are kept for as long as they are needed", () =>
+            {
+                Start("backups");
+                Put(game, "generalszh.exe", "player's engine");
+                Put(game, "extra.big", "addon-v1"); // The same as in Dev, so it is first replaced by the second version.
+                Run();
+                foreach (string version in new[] { "v2", "v3", "v4" })
+                {
+                    Put(source, "generalszh.exe", "engine-" + version);
+                    Put(source, "extra.big", "addon-" + version);
+                    Put(source, @"Data\test.dat", "Data-" + version);
+                    if (version == "v3") Put(game, "Changelog.txt", "my notes");
+                    Check(Run().Changed);
+                }
+                Check(Backups() == "addon-v1,addon-v3,archive,engine-v3,my notes,player's engine");
+                Check(!Run().Changed && Backups() == "addon-v1,my notes,player's engine");
+                Check(Restore().Count == 0 && Get("generalszh.exe") == "player's engine" && Get("extra.big") == "addon-v1" && !File.Exists(Archive));
+                Check(Backups() == "my notes,player's engine");
+            });
+            Test("Backups stay when it is not known what is installed", () =>
+            {
+                Start("backups-unknown");
+                Put(game, "generalszh.exe", "player's engine");
+                Run();
+                File.Delete(Path.Combine(game, FileTransaction.StatePath));
+                FolderSync.CleanUp(game);
+                Check(Backups() == "player's engine");
+            });
             Test("An update may not remove a program the game needs", () =>
             {
+                Start("needed-program");
                 Run();
                 File.Delete(Path.Combine(source, "generalszh.exe"));
                 Throws<UpdateException>(() => Run());

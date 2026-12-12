@@ -95,6 +95,8 @@ namespace Contra
             DelTmpChunk();
 
             devUpdater = new DevSync.DevUpdater(this, DevCheckBox, DevSync.LauncherSwap.GameFolder);
+            // Not to be turned on while startup is still checking for a new launcher.
+            DevCheckBox.Enabled = devUpdater.Enabled;
         }
 
         /// <summary>The Dev checkbox and its update panel.</summary>
@@ -2089,6 +2091,7 @@ namespace Contra
                 System.Diagnostics.Debug.WriteLine($"UpdateLogic error: {ex.Message}");
             }
             startupContinued = true;
+            DevCheckBox.Enabled = true;
 
             // Cleanup old Launcher file after update
             if (File.Exists(launcherExecutingPath + @"\Contra_Launcher_ToDelete.exe"))

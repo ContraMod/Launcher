@@ -107,6 +107,8 @@ namespace Contra.DevSync
                     string target = Target(plan.Game, item.Target);
                     if (HashOrNull(target, token) != item.PreviousHash) throw new UpdateException("A game file changed before replacement: " + item.Target + ". Please retry.");
                     Directory.CreateDirectory(Path.GetDirectoryName(target));
+                    // Windows does not replace read-only files.
+                    if (item.PreviousHash != null) File.SetAttributes(target, FileAttributes.Normal);
                     if (item.Remove) File.Move(target, Backup(plan, item));
                     else if (item.PreviousHash != null) File.Replace(Target(plan.Stage, item.Staged), target, Backup(plan, item));
                     else File.Move(Target(plan.Stage, item.Staged), target);
@@ -167,6 +169,44 @@ namespace Contra.DevSync
             string area = Path.Combine(Path.GetFullPath(game), AreaName), full = Path.GetFullPath(stage);
             if (!Path.GetDirectoryName(full).Equals(area, StringComparison.OrdinalIgnoreCase) || !Path.GetFileName(full).StartsWith("client-")) throw new IOException("Refusing to clean an unknown folder.");
             if (Directory.Exists(full)) DeleteTree(full);
+        }
+
+        /// <summary>
+        /// Deletes what updates replaced, or each would leave a copy of the whole Dev archive. Only files
+        /// that Dev had installed go: the state saved along with them tells which those are. Files of the
+        /// player's own stay, as does everything that turning Dev off needs.
+        /// </summary>
+        public static void DeleteReplaced(string game)
+        {
+            string area = Path.Combine(game, AreaName), backups = Path.Combine(area, "backups"), rejected = Path.Combine(area, "rejected");
+            // Rolled back updates: new files only, see Rollback.
+            if (Directory.Exists(rejected)) IfPossible(() => DeleteTree(rejected));
+            if (!Directory.Exists(backups) || !File.Exists(Path.Combine(game, StatePath))) return;
+
+            var needed = new HashSet<string>(FullState.Load(game).Items.Where(i => i.OriginalBackup != null).Select(i => Path.Combine(game, i.OriginalBackup)), StringComparer.OrdinalIgnoreCase);
+            foreach (string set in Directory.GetDirectories(backups, "full-*"))
+                IfPossible(() =>
+                {
+                    string state = Path.Combine(set, StatePath);
+                    var installed = new HashSet<string>(File.Exists(state) ? Json.Read<FullState>(state).Items.Select(i => i.Hash) : new string[0]);
+                    bool empty = true;
+                    foreach (string file in Directory.GetFiles(set, "*", SearchOption.AllDirectories).Where(f => !f.Equals(state, StringComparison.OrdinalIgnoreCase)))
+                    {
+                        Paths.PlainDirectory(Path.GetDirectoryName(file));
+                        Paths.PlainFile(file);
+                        if (installed.Count > 0 && !needed.Contains(file) && installed.Contains(Hashing.File(file, CancellationToken.None))) File.Delete(file);
+                        else empty = false;
+                    }
+                    if (empty) DeleteTree(set);
+                });
+        }
+
+        /// <summary>For cleaning up: what is in use now is tried again next time.</summary>
+        private static void IfPossible(Action action)
+        {
+            try { action(); }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
         }
 
         private static void DeleteTree(string folder)

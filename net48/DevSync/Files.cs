@@ -123,13 +123,13 @@ namespace Contra.DevSync
         {
             for (var dir = new DirectoryInfo(Path.GetFullPath(path)); dir != null; dir = dir.Parent)
                 if (dir.Exists && (dir.Attributes & FileAttributes.ReparsePoint) != 0)
-                    throw new IOException("The game folder must not be a symbolic link or junction: " + dir.FullName);
+                    throw new UpdateException("This folder is a link (junction). Start the launcher from the game's real folder: " + dir.FullName);
         }
 
         public static void PlainFile(string path)
         {
             if (File.Exists(path) && (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
-                throw new IOException("The destination file is a symbolic link: " + path);
+                throw new UpdateException("This game file is a link, which cannot be updated: " + path);
         }
 
         /// <summary>Allows the placeholders of Dropbox and similar clients in the source, but no other links.</summary>
@@ -180,7 +180,7 @@ namespace Contra.DevSync
 
     public static class GameProcesses
     {
-        private static readonly string[] Names = { "game", "worldbuilder", "worldbuilderqt", "WorldBuilderZH_Qt_D3D9", "Contra_Launcher" };
+        private static readonly string[] Names = { "game.dat", "worldbuilder", "worldbuilderqt", "WorldBuilderZH_Qt_D3D9", "Contra_Launcher" };
 
         /// <summary>The names of all processes but this one. Replaced in the tests.</summary>
         internal static Func<List<string>> Others = () =>
