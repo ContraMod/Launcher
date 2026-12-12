@@ -113,11 +113,12 @@ namespace Contra.DevSync
         private bool ChooseFolder()
         {
             if (Busy) return false;
-            using (var dialog = new FolderBrowserDialog { Description = "Choose the synced Dev folder (!010), the one with Art, Data, Maps and Window in it.", ShowNewFolderButton = false })
+            string folder = null;
+            return Try(() =>
             {
-                dialog.SelectedPath = LoadSettings().FindSource() ?? "";
-                return dialog.ShowDialog(form) == DialogResult.OK && Try(() => Save(dialog.SelectedPath));
-            }
+                folder = FolderPicker.Show(form, "Choose the synced Dev folder (!010), the one with Art, Data, Maps and Window in it", LoadSettings().FindSource());
+                if (folder != null) Save(folder);
+            }) && folder != null;
         }
 
         private void Save(string source)

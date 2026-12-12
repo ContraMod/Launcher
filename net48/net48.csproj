@@ -98,6 +98,7 @@
     <Compile Include="DevSync\DevUpdater.cs" />
     <Compile Include="DevSync\Files.cs" />
     <Compile Include="DevSync\FileTransaction.cs" />
+    <Compile Include="DevSync\FolderPicker.cs" />
     <Compile Include="DevSync\FolderSync.cs" />
     <Compile Include="DevSync\InstallPlan.cs" />
     <Compile Include="DevSync\LauncherSwap.cs" />
