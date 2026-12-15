@@ -153,14 +153,6 @@ namespace Contra
             return contents + key + " = " + value + newLine;
         }
 
-        /// <summary>Drop a key, for a setting whose missing key means something of its own.</summary>
-        public static string RemoveValue(string contents, string key)
-        {
-            return Regex.Replace(contents ?? string.Empty,
-                @"^[ \t]*" + Regex.Escape(key) + @"[ \t]*=[^\r\n]*(\r?\n|$)",
-                string.Empty, RegexOptions.Multiline);
-        }
-
         public static string SetBool(string contents, string key, bool value)
         {
             // Lower case, as the game writes them, so saving an unchanged page leaves the file as it was.

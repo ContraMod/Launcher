@@ -12,6 +12,7 @@
 
   <ItemGroup>
     <Compile Include="..\..\net48\DevSync\*.cs" LinkBase="DevSync" />
+    <Compile Include="..\..\net48\GameOptionsIni.cs;..\..\net48\Globals.cs" LinkBase="Options" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(TargetFramework)' == 'net48'">

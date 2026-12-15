@@ -1209,6 +1209,9 @@ namespace Contra
             OptionsFlashTimer1.Enabled = false;
             OptionsFlashTimer2.Enabled = false;
 
+            // Otherwise only saved on exit, and the VSync box goes by it.
+            Properties.Settings.Default.Windowed = WinCheckBox.Checked;
+
             if (File.Exists(Globals.myDocPath + "Options.ini"))
             {
                 foreach (Form OptionsForm in Application.OpenForms)

@@ -48,6 +48,7 @@ namespace Contra.DevSync.Tests
                 Transactions();
                 SettingsAndState();
                 Interface();
+                GameOptions();
                 Console.WriteLine("PASS TOTAL: " + passed);
                 return 0;
             }
@@ -689,6 +690,25 @@ namespace Contra.DevSync.Tests
                 {
                     bool closed = false;
                     form.FormClosed += (s, e) => closed = true;
+        private static void GameOptions()
+        {
+            Test("Changing game options leaves the rest of Options.ini as it was", () =>
+            {
+                foreach (string end in new[] { "\r\n", "\n" })
+                {
+                    // Keys inside other keys, a key that is there twice, other spacing and no line break at the end.
+                    string before = string.Join(end, "Bloom = yes", "BloomStrength = 0.50", "  VSync=yes", "Windowed = no", "VSync = no", "bloom = no", "", "Resolution = 1920 1080");
+                    string after = GameOptionsIni.SetBool(before, "Bloom", false);
+                    after = GameOptionsIni.SetBool(after, "VSync", true);
+                    after = GameOptionsIni.SetValue(after, "GridHotkeyLayout", "$0$1");
+                    after = GameOptionsIni.SetInt(after, "VoiceChatVolume", 80);
+                    Check(after == string.Join(end, "Bloom = no", "BloomStrength = 0.50", "VSync = yes", "Windowed = no", "VSync = yes", "bloom = no", "", "Resolution = 1920 1080", "GridHotkeyLayout = $0$1", "VoiceChatVolume = 80", ""));
+                    Check(GameOptionsIni.SetBool(after, "Bloom", false) == after);
+                    Check(GameOptionsIni.GetValue(before, "VSync", null) == "no" && !GameOptionsIni.GetFlag(after, "Bloom", true) && GameOptionsIni.GetInt(after, "VoiceChatVolume", 100) == 80 && GameOptionsIni.GetValue(after, "Strength", "none") == "none");
+                }
+            });
+        }
+
                     var updater = new DevUpdater(form, (CheckBox)Find(form, "DevCheckBox"), game);
                     form.Show();
                     updater.StartAsync();

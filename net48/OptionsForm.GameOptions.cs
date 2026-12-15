@@ -61,9 +61,6 @@ namespace Contra
         private static readonly int[] ShadowMapSizes = { 512, 1024, 2048, 4096 };
         private static readonly int[] RenderFpsLimits = { 30, 60, 120, 240, 0 };
 
-        // Null is a missing key: the game then uses the control bar archives the launcher switched on.
-        private static readonly string[] InterfaceStyles = { null, "Classic", "Pro", "Contra" };
-
         // The VSync box as it was loaded. The key is only written once the box is changed.
         private bool loadedVSync;
 
@@ -144,6 +141,7 @@ namespace Contra
             GridHotkeysCheckBox.CheckedChanged += delegate { UpdateGridEnabledState(); };
             NewRadarCheckBox.CheckedChanged += delegate { UpdateRadarEnabledState(); };
             VoiceChatCheckBox.CheckedChanged += delegate { UpdateVoiceEnabledState(); };
+            InterfaceStyleComboBox.SelectedIndexChanged += delegate { UpdateControlBarEnabledState(); };
             CameraHeightCheckBox.CheckedChanged += delegate { UpdateCameraHeightState(); };
 
             EventHandler graphics = delegate { UpdateGraphicsEnabledState(); };
@@ -500,6 +498,24 @@ namespace Contra
             BlipSizeCheckBox.Enabled = NewRadarCheckBox.Checked;
         }
 
+        /// <summary>The interface style that goes with the control bar picked on the DISPLAY tab.</summary>
+        private string DisplayTabStyle
+        {
+            get { return ControlBarProRadioButton.Checked ? "Pro" : "Classic"; }
+        }
+
+        /// <summary>
+        /// A style of its own wins over the DISPLAY tab. Classic still shows the Standard or the Contra
+        /// bar picked there, Pro and Contra replace both.
+        /// </summary>
+        private void UpdateControlBarEnabledState()
+        {
+            bool fromDisplayTab = InterfaceStyleComboBox.SelectedIndex <= 0;
+            bool classic = SelectedText(InterfaceStyleComboBox, null) == "Classic";
+            ControlBarProRadioButton.Enabled = fromDisplayTab;
+            ControlBarStandardRadioButton.Enabled = ControlBarContraRadioButton.Enabled = fromDisplayTab || classic;
+        }
+
         private void UpdateVoiceEnabledState()
         {
             bool on = VoiceChatCheckBox.Checked;
@@ -675,10 +691,12 @@ namespace Contra
             string blips = GameOptionsIni.GetValue(s, "BlipSize", "Large");
             BlipSizeCheckBox.Checked = !(string.Equals(blips, "Small", StringComparison.OrdinalIgnoreCase) || blips == "0");
 
-            // Interface. An unknown style is the same as none to the game.
-            string style = GameOptionsIni.GetValue(s, "InterfaceStyle", null);
-            InterfaceStyleComboBox.SelectedIndex =
-                Math.Max(Array.FindIndex(InterfaceStyles, n => n != null && string.Equals(n, style, StringComparison.OrdinalIgnoreCase)), 0);
+            // Interface. A style that only repeats the DISPLAY tab shows as the first entry, so the
+            // choice there stays open. An unknown style is the same as none to the game.
+            string style = GameOptionsIni.GetValue(s, "InterfaceStyle", string.Empty);
+            InterfaceStyleComboBox.SelectedIndex = string.Equals(style, DisplayTabStyle, StringComparison.OrdinalIgnoreCase)
+                ? 0
+                : Math.Max(InterfaceStyleComboBox.FindStringExact(style), 0);
             BuildQueueBarCheckBox.Checked = GameOptionsIni.GetFlag(s, "BuildQueueBar", true);
             QueueBarCheckBox.Checked = GameOptionsIni.GetFlag(s, "QueueBar", false);
             SidePowersCheckBox.Checked = GameOptionsIni.GetFlag(s, "SidePowers", false);
@@ -746,6 +764,7 @@ namespace Contra
             UpdateGridEnabledState();
             UpdateRadarEnabledState();
             UpdateVoiceEnabledState();
+            UpdateControlBarEnabledState();
             UpdateGraphicsEnabledState();
             UpdateColourSwatches();
         }
@@ -913,11 +932,10 @@ namespace Contra
             s = GameOptionsIni.SetBool(s, "NewRadar", NewRadarCheckBox.Checked);
             s = GameOptionsIni.SetValue(s, "BlipSize", BlipSizeCheckBox.Checked ? "Large" : "Small");
 
-            // Interface
-            string style = InterfaceStyles[Math.Max(InterfaceStyleComboBox.SelectedIndex, 0)];
-            s = style != null
-                ? GameOptionsIni.SetValue(s, "InterfaceStyle", style)
-                : GameOptionsIni.RemoveValue(s, "InterfaceStyle");
+            // Interface. Always spelled out: without the key the game goes by the control bar archives
+            // it finds, and the ones that come with Dev are on whatever the DISPLAY tab says.
+            s = GameOptionsIni.SetValue(s, "InterfaceStyle",
+                InterfaceStyleComboBox.SelectedIndex > 0 ? SelectedText(InterfaceStyleComboBox, null) : DisplayTabStyle);
             s = GameOptionsIni.SetBool(s, "BuildQueueBar", BuildQueueBarCheckBox.Checked);
             s = GameOptionsIni.SetBool(s, "QueueBar", QueueBarCheckBox.Checked);
             s = GameOptionsIni.SetBool(s, "SidePowers", SidePowersCheckBox.Checked);
