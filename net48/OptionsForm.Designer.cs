@@ -71,8 +71,34 @@
             this.BackdropColourButton = new System.Windows.Forms.Button();
             this.GraphicsPage = new System.Windows.Forms.Panel();
             this.GameOptionsPage = new System.Windows.Forms.Panel();
+            this.HealthBarColorLabel = new System.Windows.Forms.Label();
+            this.HealthBarColorComboBox = new Contra.ContraComboBox();
+            this.ScreenEdgeScrollWindowedCheckBox = new Contra.ContraCheckBox();
+            this.VSyncCheckBox = new Contra.ContraCheckBox();
+            this.PathTracingLabel = new System.Windows.Forms.Label();
+            this.PathTracingComboBox = new Contra.ContraComboBox();
+            this.InterfacePage = new System.Windows.Forms.Panel();
+            this.InterfaceTabButton = new System.Windows.Forms.Button();
+            this.InterfaceHeaderLabel = new System.Windows.Forms.Label();
+            this.InterfaceStyleLabel = new System.Windows.Forms.Label();
+            this.InterfaceStyleComboBox = new Contra.ContraComboBox();
+            this.BuildQueueBarCheckBox = new Contra.ContraCheckBox();
+            this.QueueBarCheckBox = new Contra.ContraCheckBox();
+            this.SidePowersCheckBox = new Contra.ContraCheckBox();
+            this.SoundHeaderLabel = new System.Windows.Forms.Label();
+            this.PlayAudioInBackgroundCheckBox = new Contra.ContraCheckBox();
+            this.VoiceHeaderLabel = new System.Windows.Forms.Label();
+            this.VoiceChatCheckBox = new Contra.ContraCheckBox();
+            this.VoiceOpenMicCheckBox = new Contra.ContraCheckBox();
+            this.VoiceTalkAllCheckBox = new Contra.ContraCheckBox();
+            this.VoiceMicBoostCheckBox = new Contra.ContraCheckBox();
+            this.VoiceIndicatorLabel = new System.Windows.Forms.Label();
+            this.VoiceIndicatorComboBox = new Contra.ContraComboBox();
+            this.VoiceChatVolumeLabel = new System.Windows.Forms.Label();
+            this.VoiceChatVolumeUpDown = new Contra.ContraNumericUpDown();
+            this.VoiceChatMicGainLabel = new System.Windows.Forms.Label();
+            this.VoiceChatMicGainUpDown = new Contra.ContraNumericUpDown();
             this.FluidShadersCheckBox = new Contra.ContraCheckBox();
-            this.PathTracingCheckBox = new Contra.ContraCheckBox();
             this.BloomSizeUpDown = new Contra.ContraNumericUpDown();
             this.BloomSizeLabel = new System.Windows.Forms.Label();
             this.BloomThresholdUpDown = new Contra.ContraNumericUpDown();
@@ -189,8 +215,11 @@
             ((System.ComponentModel.ISupportInitialize)(this.BloomStrengthUpDown)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.BloomThresholdUpDown)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.BloomSizeUpDown)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.VoiceChatVolumeUpDown)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.VoiceChatMicGainUpDown)).BeginInit();
             this.GameOptionsPage.SuspendLayout();
             this.ShadersPage.SuspendLayout();
+            this.InterfacePage.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.GraphicsInfoPictureBox)).BeginInit();
             this.GraphicsInfoTextPanel.SuspendLayout();
             this.HotkeyStylePanel.SuspendLayout();
@@ -506,8 +535,10 @@
             this.ShadersPage.Controls.Add(this.BloomThresholdUpDown);
             this.ShadersPage.Controls.Add(this.BloomSizeLabel);
             this.ShadersPage.Controls.Add(this.BloomSizeUpDown);
-            this.ShadersPage.Controls.Add(this.PathTracingCheckBox);
             this.ShadersPage.Controls.Add(this.FluidShadersCheckBox);
+            this.ShadersPage.Controls.Add(this.VSyncCheckBox);
+            this.ShadersPage.Controls.Add(this.PathTracingLabel);
+            this.ShadersPage.Controls.Add(this.PathTracingComboBox);
             resources.ApplyResources(this.ShadersPage, "ShadersPage");
             this.ShadersPage.Name = "ShadersPage";
             // 
@@ -986,15 +1017,6 @@
             this.BloomSizeUpDown.Name = "BloomSizeUpDown";
             this.BloomSizeUpDown.TabStop = false;
             // 
-            // PathTracingCheckBox
-            // 
-            resources.ApplyResources(this.PathTracingCheckBox, "PathTracingCheckBox");
-            this.PathTracingCheckBox.BackColor = System.Drawing.Color.Transparent;
-            this.PathTracingCheckBox.ForeColor = System.Drawing.Color.White;
-            this.PathTracingCheckBox.Name = "PathTracingCheckBox";
-            this.PathTracingCheckBox.TabStop = false;
-            this.PathTracingCheckBox.UseVisualStyleBackColor = false;
-            // 
             // FluidShadersCheckBox
             // 
             resources.ApplyResources(this.FluidShadersCheckBox, "FluidShadersCheckBox");
@@ -1003,6 +1025,231 @@
             this.FluidShadersCheckBox.Name = "FluidShadersCheckBox";
             this.FluidShadersCheckBox.TabStop = false;
             this.FluidShadersCheckBox.UseVisualStyleBackColor = false;
+            // 
+            // HealthBarColorLabel
+            // 
+            resources.ApplyResources(this.HealthBarColorLabel, "HealthBarColorLabel");
+            this.HealthBarColorLabel.BackColor = System.Drawing.Color.Transparent;
+            this.HealthBarColorLabel.ForeColor = System.Drawing.Color.White;
+            this.HealthBarColorLabel.Name = "HealthBarColorLabel";
+            // 
+            // HealthBarColorComboBox
+            // 
+            this.HealthBarColorComboBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            resources.ApplyResources(this.HealthBarColorComboBox, "HealthBarColorComboBox");
+            this.HealthBarColorComboBox.Name = "HealthBarColorComboBox";
+            this.HealthBarColorComboBox.TabStop = false;
+            // 
+            // ScreenEdgeScrollWindowedCheckBox
+            // 
+            resources.ApplyResources(this.ScreenEdgeScrollWindowedCheckBox, "ScreenEdgeScrollWindowedCheckBox");
+            this.ScreenEdgeScrollWindowedCheckBox.BackColor = System.Drawing.Color.Transparent;
+            this.ScreenEdgeScrollWindowedCheckBox.ForeColor = System.Drawing.Color.White;
+            this.ScreenEdgeScrollWindowedCheckBox.Name = "ScreenEdgeScrollWindowedCheckBox";
+            this.ScreenEdgeScrollWindowedCheckBox.TabStop = false;
+            this.ScreenEdgeScrollWindowedCheckBox.UseVisualStyleBackColor = false;
+            // 
+            // VSyncCheckBox
+            // 
+            resources.ApplyResources(this.VSyncCheckBox, "VSyncCheckBox");
+            this.VSyncCheckBox.BackColor = System.Drawing.Color.Transparent;
+            this.VSyncCheckBox.ForeColor = System.Drawing.Color.White;
+            this.VSyncCheckBox.Name = "VSyncCheckBox";
+            this.VSyncCheckBox.TabStop = false;
+            this.VSyncCheckBox.UseVisualStyleBackColor = false;
+            // 
+            // PathTracingLabel
+            // 
+            resources.ApplyResources(this.PathTracingLabel, "PathTracingLabel");
+            this.PathTracingLabel.BackColor = System.Drawing.Color.Transparent;
+            this.PathTracingLabel.ForeColor = System.Drawing.Color.White;
+            this.PathTracingLabel.Name = "PathTracingLabel";
+            // 
+            // PathTracingComboBox
+            // 
+            this.PathTracingComboBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            resources.ApplyResources(this.PathTracingComboBox, "PathTracingComboBox");
+            this.PathTracingComboBox.Name = "PathTracingComboBox";
+            this.PathTracingComboBox.TabStop = false;
+            // 
+            // InterfacePage
+            // 
+            this.InterfacePage.BackColor = System.Drawing.Color.Transparent;
+            this.InterfacePage.Controls.Add(this.InterfaceHeaderLabel);
+            this.InterfacePage.Controls.Add(this.InterfaceStyleLabel);
+            this.InterfacePage.Controls.Add(this.InterfaceStyleComboBox);
+            this.InterfacePage.Controls.Add(this.BuildQueueBarCheckBox);
+            this.InterfacePage.Controls.Add(this.QueueBarCheckBox);
+            this.InterfacePage.Controls.Add(this.SidePowersCheckBox);
+            this.InterfacePage.Controls.Add(this.SoundHeaderLabel);
+            this.InterfacePage.Controls.Add(this.PlayAudioInBackgroundCheckBox);
+            this.InterfacePage.Controls.Add(this.VoiceHeaderLabel);
+            this.InterfacePage.Controls.Add(this.VoiceChatCheckBox);
+            this.InterfacePage.Controls.Add(this.VoiceOpenMicCheckBox);
+            this.InterfacePage.Controls.Add(this.VoiceTalkAllCheckBox);
+            this.InterfacePage.Controls.Add(this.VoiceMicBoostCheckBox);
+            this.InterfacePage.Controls.Add(this.VoiceIndicatorLabel);
+            this.InterfacePage.Controls.Add(this.VoiceIndicatorComboBox);
+            this.InterfacePage.Controls.Add(this.VoiceChatVolumeLabel);
+            this.InterfacePage.Controls.Add(this.VoiceChatVolumeUpDown);
+            this.InterfacePage.Controls.Add(this.VoiceChatMicGainLabel);
+            this.InterfacePage.Controls.Add(this.VoiceChatMicGainUpDown);
+            resources.ApplyResources(this.InterfacePage, "InterfacePage");
+            this.InterfacePage.Name = "InterfacePage";
+            // 
+            // InterfaceTabButton
+            // 
+            this.InterfaceTabButton.BackColor = System.Drawing.Color.Transparent;
+            resources.ApplyResources(this.InterfaceTabButton, "InterfaceTabButton");
+            this.InterfaceTabButton.Name = "InterfaceTabButton";
+            this.InterfaceTabButton.UseVisualStyleBackColor = false;
+            // 
+            // InterfaceHeaderLabel
+            // 
+            resources.ApplyResources(this.InterfaceHeaderLabel, "InterfaceHeaderLabel");
+            this.InterfaceHeaderLabel.BackColor = System.Drawing.Color.Transparent;
+            this.InterfaceHeaderLabel.ForeColor = System.Drawing.Color.White;
+            this.InterfaceHeaderLabel.Name = "InterfaceHeaderLabel";
+            // 
+            // InterfaceStyleLabel
+            // 
+            resources.ApplyResources(this.InterfaceStyleLabel, "InterfaceStyleLabel");
+            this.InterfaceStyleLabel.BackColor = System.Drawing.Color.Transparent;
+            this.InterfaceStyleLabel.ForeColor = System.Drawing.Color.White;
+            this.InterfaceStyleLabel.Name = "InterfaceStyleLabel";
+            // 
+            // InterfaceStyleComboBox
+            // 
+            this.InterfaceStyleComboBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            resources.ApplyResources(this.InterfaceStyleComboBox, "InterfaceStyleComboBox");
+            this.InterfaceStyleComboBox.Name = "InterfaceStyleComboBox";
+            this.InterfaceStyleComboBox.TabStop = false;
+            // 
+            // BuildQueueBarCheckBox
+            // 
+            resources.ApplyResources(this.BuildQueueBarCheckBox, "BuildQueueBarCheckBox");
+            this.BuildQueueBarCheckBox.BackColor = System.Drawing.Color.Transparent;
+            this.BuildQueueBarCheckBox.ForeColor = System.Drawing.Color.White;
+            this.BuildQueueBarCheckBox.Name = "BuildQueueBarCheckBox";
+            this.BuildQueueBarCheckBox.TabStop = false;
+            this.BuildQueueBarCheckBox.UseVisualStyleBackColor = false;
+            // 
+            // QueueBarCheckBox
+            // 
+            resources.ApplyResources(this.QueueBarCheckBox, "QueueBarCheckBox");
+            this.QueueBarCheckBox.BackColor = System.Drawing.Color.Transparent;
+            this.QueueBarCheckBox.ForeColor = System.Drawing.Color.White;
+            this.QueueBarCheckBox.Name = "QueueBarCheckBox";
+            this.QueueBarCheckBox.TabStop = false;
+            this.QueueBarCheckBox.UseVisualStyleBackColor = false;
+            // 
+            // SidePowersCheckBox
+            // 
+            resources.ApplyResources(this.SidePowersCheckBox, "SidePowersCheckBox");
+            this.SidePowersCheckBox.BackColor = System.Drawing.Color.Transparent;
+            this.SidePowersCheckBox.ForeColor = System.Drawing.Color.White;
+            this.SidePowersCheckBox.Name = "SidePowersCheckBox";
+            this.SidePowersCheckBox.TabStop = false;
+            this.SidePowersCheckBox.UseVisualStyleBackColor = false;
+            // 
+            // SoundHeaderLabel
+            // 
+            resources.ApplyResources(this.SoundHeaderLabel, "SoundHeaderLabel");
+            this.SoundHeaderLabel.BackColor = System.Drawing.Color.Transparent;
+            this.SoundHeaderLabel.ForeColor = System.Drawing.Color.White;
+            this.SoundHeaderLabel.Name = "SoundHeaderLabel";
+            // 
+            // PlayAudioInBackgroundCheckBox
+            // 
+            resources.ApplyResources(this.PlayAudioInBackgroundCheckBox, "PlayAudioInBackgroundCheckBox");
+            this.PlayAudioInBackgroundCheckBox.BackColor = System.Drawing.Color.Transparent;
+            this.PlayAudioInBackgroundCheckBox.ForeColor = System.Drawing.Color.White;
+            this.PlayAudioInBackgroundCheckBox.Name = "PlayAudioInBackgroundCheckBox";
+            this.PlayAudioInBackgroundCheckBox.TabStop = false;
+            this.PlayAudioInBackgroundCheckBox.UseVisualStyleBackColor = false;
+            // 
+            // VoiceHeaderLabel
+            // 
+            resources.ApplyResources(this.VoiceHeaderLabel, "VoiceHeaderLabel");
+            this.VoiceHeaderLabel.BackColor = System.Drawing.Color.Transparent;
+            this.VoiceHeaderLabel.ForeColor = System.Drawing.Color.White;
+            this.VoiceHeaderLabel.Name = "VoiceHeaderLabel";
+            // 
+            // VoiceChatCheckBox
+            // 
+            resources.ApplyResources(this.VoiceChatCheckBox, "VoiceChatCheckBox");
+            this.VoiceChatCheckBox.BackColor = System.Drawing.Color.Transparent;
+            this.VoiceChatCheckBox.ForeColor = System.Drawing.Color.White;
+            this.VoiceChatCheckBox.Name = "VoiceChatCheckBox";
+            this.VoiceChatCheckBox.TabStop = false;
+            this.VoiceChatCheckBox.UseVisualStyleBackColor = false;
+            // 
+            // VoiceOpenMicCheckBox
+            // 
+            resources.ApplyResources(this.VoiceOpenMicCheckBox, "VoiceOpenMicCheckBox");
+            this.VoiceOpenMicCheckBox.BackColor = System.Drawing.Color.Transparent;
+            this.VoiceOpenMicCheckBox.ForeColor = System.Drawing.Color.White;
+            this.VoiceOpenMicCheckBox.Name = "VoiceOpenMicCheckBox";
+            this.VoiceOpenMicCheckBox.TabStop = false;
+            this.VoiceOpenMicCheckBox.UseVisualStyleBackColor = false;
+            // 
+            // VoiceTalkAllCheckBox
+            // 
+            resources.ApplyResources(this.VoiceTalkAllCheckBox, "VoiceTalkAllCheckBox");
+            this.VoiceTalkAllCheckBox.BackColor = System.Drawing.Color.Transparent;
+            this.VoiceTalkAllCheckBox.ForeColor = System.Drawing.Color.White;
+            this.VoiceTalkAllCheckBox.Name = "VoiceTalkAllCheckBox";
+            this.VoiceTalkAllCheckBox.TabStop = false;
+            this.VoiceTalkAllCheckBox.UseVisualStyleBackColor = false;
+            // 
+            // VoiceMicBoostCheckBox
+            // 
+            resources.ApplyResources(this.VoiceMicBoostCheckBox, "VoiceMicBoostCheckBox");
+            this.VoiceMicBoostCheckBox.BackColor = System.Drawing.Color.Transparent;
+            this.VoiceMicBoostCheckBox.ForeColor = System.Drawing.Color.White;
+            this.VoiceMicBoostCheckBox.Name = "VoiceMicBoostCheckBox";
+            this.VoiceMicBoostCheckBox.TabStop = false;
+            this.VoiceMicBoostCheckBox.UseVisualStyleBackColor = false;
+            // 
+            // VoiceIndicatorLabel
+            // 
+            resources.ApplyResources(this.VoiceIndicatorLabel, "VoiceIndicatorLabel");
+            this.VoiceIndicatorLabel.BackColor = System.Drawing.Color.Transparent;
+            this.VoiceIndicatorLabel.ForeColor = System.Drawing.Color.White;
+            this.VoiceIndicatorLabel.Name = "VoiceIndicatorLabel";
+            // 
+            // VoiceIndicatorComboBox
+            // 
+            this.VoiceIndicatorComboBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            resources.ApplyResources(this.VoiceIndicatorComboBox, "VoiceIndicatorComboBox");
+            this.VoiceIndicatorComboBox.Name = "VoiceIndicatorComboBox";
+            this.VoiceIndicatorComboBox.TabStop = false;
+            // 
+            // VoiceChatVolumeLabel
+            // 
+            resources.ApplyResources(this.VoiceChatVolumeLabel, "VoiceChatVolumeLabel");
+            this.VoiceChatVolumeLabel.BackColor = System.Drawing.Color.Transparent;
+            this.VoiceChatVolumeLabel.ForeColor = System.Drawing.Color.White;
+            this.VoiceChatVolumeLabel.Name = "VoiceChatVolumeLabel";
+            // 
+            // VoiceChatVolumeUpDown
+            // 
+            resources.ApplyResources(this.VoiceChatVolumeUpDown, "VoiceChatVolumeUpDown");
+            this.VoiceChatVolumeUpDown.Name = "VoiceChatVolumeUpDown";
+            this.VoiceChatVolumeUpDown.TabStop = false;
+            // 
+            // VoiceChatMicGainLabel
+            // 
+            resources.ApplyResources(this.VoiceChatMicGainLabel, "VoiceChatMicGainLabel");
+            this.VoiceChatMicGainLabel.BackColor = System.Drawing.Color.Transparent;
+            this.VoiceChatMicGainLabel.ForeColor = System.Drawing.Color.White;
+            this.VoiceChatMicGainLabel.Name = "VoiceChatMicGainLabel";
+            // 
+            // VoiceChatMicGainUpDown
+            // 
+            resources.ApplyResources(this.VoiceChatMicGainUpDown, "VoiceChatMicGainUpDown");
+            this.VoiceChatMicGainUpDown.Name = "VoiceChatMicGainUpDown";
+            this.VoiceChatMicGainUpDown.TabStop = false;
             // 
             // GameOptionsPage
             // 
@@ -1058,6 +1305,9 @@
             this.GameOptionsPage.Controls.Add(this.HouseColorComboBox);
             this.GameOptionsPage.Controls.Add(this.VeterancyLevelCheckBox);
             this.GameOptionsPage.Controls.Add(this.UseFacingDragCheckBox);
+            this.GameOptionsPage.Controls.Add(this.HealthBarColorLabel);
+            this.GameOptionsPage.Controls.Add(this.HealthBarColorComboBox);
+            this.GameOptionsPage.Controls.Add(this.ScreenEdgeScrollWindowedCheckBox);
             resources.ApplyResources(this.GameOptionsPage, "GameOptionsPage");
             this.GameOptionsPage.Name = "GameOptionsPage";
             // 
@@ -1572,6 +1822,8 @@
             this.Controls.Add(this.MinBtnSm);
             this.Controls.Add(this.ExitBtnSm);
             this.Controls.Add(this.HotkeyStylePanel);
+            this.Controls.Add(this.InterfacePage);
+            this.Controls.Add(this.InterfaceTabButton);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
             this.MaximizeBox = false;
             this.Name = "OptionsForm";
@@ -1586,10 +1838,14 @@
             ((System.ComponentModel.ISupportInitialize)(this.BloomStrengthUpDown)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.BloomThresholdUpDown)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.BloomSizeUpDown)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.VoiceChatVolumeUpDown)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.VoiceChatMicGainUpDown)).EndInit();
             this.GameOptionsPage.ResumeLayout(false);
             this.GameOptionsPage.PerformLayout();
             this.ShadersPage.ResumeLayout(false);
             this.ShadersPage.PerformLayout();
+            this.InterfacePage.ResumeLayout(false);
+            this.InterfacePage.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.GraphicsInfoPictureBox)).EndInit();
             this.GraphicsInfoTextPanel.ResumeLayout(false);
             this.GraphicsInfoTextPanel.PerformLayout();
@@ -1695,7 +1951,6 @@
         private System.Windows.Forms.Panel GraphicsPage;
         private System.Windows.Forms.Panel GameOptionsPage;
         private Contra.ContraCheckBox FluidShadersCheckBox;
-        private Contra.ContraCheckBox PathTracingCheckBox;
         private Contra.ContraNumericUpDown BloomSizeUpDown;
         private System.Windows.Forms.Label BloomSizeLabel;
         private Contra.ContraNumericUpDown BloomThresholdUpDown;
@@ -1759,5 +2014,32 @@
         private System.Windows.Forms.Panel ShadersPage;
         private System.Windows.Forms.Button GraphicsTabButton;
         private System.Windows.Forms.Button GameOptionsTabButton;
+        private System.Windows.Forms.Label HealthBarColorLabel;
+        private Contra.ContraComboBox HealthBarColorComboBox;
+        private Contra.ContraCheckBox ScreenEdgeScrollWindowedCheckBox;
+        private Contra.ContraCheckBox VSyncCheckBox;
+        private System.Windows.Forms.Label PathTracingLabel;
+        private Contra.ContraComboBox PathTracingComboBox;
+        private System.Windows.Forms.Panel InterfacePage;
+        private System.Windows.Forms.Button InterfaceTabButton;
+        private System.Windows.Forms.Label InterfaceHeaderLabel;
+        private System.Windows.Forms.Label InterfaceStyleLabel;
+        private Contra.ContraComboBox InterfaceStyleComboBox;
+        private Contra.ContraCheckBox BuildQueueBarCheckBox;
+        private Contra.ContraCheckBox QueueBarCheckBox;
+        private Contra.ContraCheckBox SidePowersCheckBox;
+        private System.Windows.Forms.Label SoundHeaderLabel;
+        private Contra.ContraCheckBox PlayAudioInBackgroundCheckBox;
+        private System.Windows.Forms.Label VoiceHeaderLabel;
+        private Contra.ContraCheckBox VoiceChatCheckBox;
+        private Contra.ContraCheckBox VoiceOpenMicCheckBox;
+        private Contra.ContraCheckBox VoiceTalkAllCheckBox;
+        private Contra.ContraCheckBox VoiceMicBoostCheckBox;
+        private System.Windows.Forms.Label VoiceIndicatorLabel;
+        private Contra.ContraComboBox VoiceIndicatorComboBox;
+        private System.Windows.Forms.Label VoiceChatVolumeLabel;
+        private Contra.ContraNumericUpDown VoiceChatVolumeUpDown;
+        private System.Windows.Forms.Label VoiceChatMicGainLabel;
+        private Contra.ContraNumericUpDown VoiceChatMicGainUpDown;
     }
 }

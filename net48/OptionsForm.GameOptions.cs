@@ -10,7 +10,7 @@ using System.Windows.Forms;
 namespace Contra
 {
     /// <summary>
-    /// The "Graphics" and "Game Options" pages: the contraZH engine settings, which the retail
+    /// The "Graphics", "Game Options" and "Interface" pages: the contraZH engine settings, which the retail
     /// options screen knows nothing about. Keys, values and defaults follow the Options.ini handoff
     /// taken from OptionPreferences.cpp and OptionsMenu.cpp.
     ///
@@ -21,7 +21,7 @@ namespace Contra
     ///
     /// The page swap has to happen in code. The form is a fixed 800x600 skinned window and a real
     /// TabControl would paint its own grey page over the background image, so instead the existing
-    /// controls are gathered onto one panel at startup, the new ones sit on two more, and flat
+    /// controls are gathered onto one panel at startup, the new ones sit on three more, and flat
     /// transparent buttons switch between them.
     ///
     /// Naming: GraphicsPage holds the retail settings and is the tab labelled DISPLAY. ShadersPage
@@ -61,10 +61,16 @@ namespace Contra
         private static readonly int[] ShadowMapSizes = { 512, 1024, 2048, 4096 };
         private static readonly int[] RenderFpsLimits = { 30, 60, 120, 240, 0 };
 
+        // Null is a missing key: the game then uses the control bar archives the launcher switched on.
+        private static readonly string[] InterfaceStyles = { null, "Classic", "Pro", "Contra" };
+
+        // The VSync box as it was loaded. The key is only written once the box is changed.
+        private bool loadedVSync;
+
         private Panel[] pages;
         private Button[] tabs;
 
-        // The skin's own boxes were drawn for the retail settings, so on the two newer pages they
+        // The skin's own boxes were drawn for the retail settings, so on the newer pages they
         // cut straight through the controls. Those pages get a background of their own instead:
         // _bg_options_plain -- the same art with the page boxes taken out, made once from the skin
         // -- with a box drawn round each group of settings. Made on first view and kept, so
@@ -91,8 +97,8 @@ namespace Contra
             foreach (Control c in existing)
             {
                 // The pages themselves and the tab row are not graphics content.
-                if (c == GraphicsPage || c == ShadersPage || c == GameOptionsPage
-                        || c == GraphicsTabButton || c == ShadersTabButton || c == GameOptionsTabButton)
+                if (c == GraphicsPage || c == ShadersPage || c == GameOptionsPage || c == InterfacePage
+                        || c == GraphicsTabButton || c == ShadersTabButton || c == GameOptionsTabButton || c == InterfaceTabButton)
                 {
                     continue;
                 }
@@ -117,8 +123,8 @@ namespace Contra
                 }
             };
 
-            pages = new[] { GraphicsPage, ShadersPage, GameOptionsPage };
-            tabs = new[] { GraphicsTabButton, ShadersTabButton, GameOptionsTabButton };
+            pages = new[] { GraphicsPage, ShadersPage, GameOptionsPage, InterfacePage };
+            tabs = new[] { GraphicsTabButton, ShadersTabButton, GameOptionsTabButton, InterfaceTabButton };
 
             for (int i = 0; i < pages.Length; i++)
             {
@@ -137,6 +143,7 @@ namespace Contra
             KeyboardOverlayBackdropCheckBox.CheckedChanged += delegate { UpdateOverlayEnabledState(); };
             GridHotkeysCheckBox.CheckedChanged += delegate { UpdateGridEnabledState(); };
             NewRadarCheckBox.CheckedChanged += delegate { UpdateRadarEnabledState(); };
+            VoiceChatCheckBox.CheckedChanged += delegate { UpdateVoiceEnabledState(); };
             CameraHeightCheckBox.CheckedChanged += delegate { UpdateCameraHeightState(); };
 
             EventHandler graphics = delegate { UpdateGraphicsEnabledState(); };
@@ -178,9 +185,21 @@ namespace Contra
             CastModeComboBox.Items.AddRange(new object[] { "Normal", "QuickCast", "QuickCastWithIndicator" });
             ActionLinesComboBox.Items.AddRange(new object[] { "Off", "All", "AttackOnly" });
             HouseColorComboBox.Items.AddRange(new object[] { "Default", "Basic" });
+            HealthBarColorComboBox.Items.AddRange(new object[] { "Default", "HouseColor" });
 
             GridHotkeyLayoutComboBox.Items.AddRange(new object[] { "QWER / ASDF", "ASDF / ZXCV", "QWER / ZXCV" });
             GridHotkeyLayoutComboBox.SelectedIndexChanged += delegate { handWrittenGridLayout = null; };
+
+            // Interface.
+            InterfaceStyleComboBox.Items.AddRange(new object[]
+            {
+                Tip("As on the DISPLAY tab", "Как на вкладке ЭКРАН", "Wie im Reiter ANZEIGE"), "Classic", "Pro", "Contra"
+            });
+            VoiceIndicatorComboBox.Items.AddRange(new object[] { "Default", "Allies", "All" });
+            VoiceChatVolumeUpDown.Minimum = 0;
+            VoiceChatVolumeUpDown.Maximum = 200;
+            VoiceChatMicGainUpDown.Minimum = 0;
+            VoiceChatMicGainUpDown.Maximum = 200;
 
             // Graphics.
             TextureFilterComboBox.Items.AddRange(new object[] { "None", "Point", "Bilinear", "Trilinear", "Anisotropic" });
@@ -190,6 +209,7 @@ namespace Contra
             SuperSamplingComboBox.Items.AddRange(new object[] { "Off", "150%", "200%" });
             ShadowMapResolutionComboBox.Items.AddRange(new object[] { "512 x 512", "1024 x 1024", "2048 x 2048", "4096 x 4096" });
             RenderFpsLimitComboBox.Items.AddRange(new object[] { "30", "60", "120", "240", "Unlimited" });
+            PathTracingComboBox.Items.AddRange(new object[] { "Off", "Quality", "Fast" });
 
             // Stored as 0..1 but edited as a percentage, as the in-game box is.
             BloomStrengthUpDown.Minimum = 0;
@@ -480,6 +500,17 @@ namespace Contra
             BlipSizeCheckBox.Enabled = NewRadarCheckBox.Checked;
         }
 
+        private void UpdateVoiceEnabledState()
+        {
+            bool on = VoiceChatCheckBox.Checked;
+            VoiceOpenMicCheckBox.Enabled = on;
+            VoiceTalkAllCheckBox.Enabled = on;
+            VoiceMicBoostCheckBox.Enabled = on;
+            VoiceIndicatorComboBox.Enabled = on;
+            VoiceChatVolumeUpDown.Enabled = on;
+            VoiceChatMicGainUpDown.Enabled = on;
+        }
+
         /// <summary>
         /// The Graphics page's dependencies, as the game applies them. The file accepts any
         /// combination; these only grey out what the game would ignore.
@@ -505,7 +536,7 @@ namespace Contra
             BloomThresholdUpDown.Enabled = BloomCheckBox.Checked;
             BloomSizeUpDown.Enabled = BloomCheckBox.Checked;
             // Path tracing rides on the per-pixel lights, which ride on the dynamic ones.
-            PathTracingCheckBox.Enabled = DynamicLightsCheckBox.Checked && PixelLightsCheckBox.Checked;
+            PathTracingComboBox.Enabled = DynamicLightsCheckBox.Checked && PixelLightsCheckBox.Checked;
         }
 
         /// <summary>
@@ -582,6 +613,8 @@ namespace Contra
                 MatchMode(AlliedDecalComboBox, GameOptionsIni.GetValue(s, "AlliedDecalMode", "House"), "House", true);
             HouseColorComboBox.SelectedItem =
                 MatchMode(HouseColorComboBox, GameOptionsIni.GetValue(s, "HouseColorMode", "Default"), "Default", true);
+            HealthBarColorComboBox.SelectedItem =
+                MatchMode(HealthBarColorComboBox, GameOptionsIni.GetValue(s, "HealthBarColor", "Default"), "Default", true);
             NumericalHealthCheckBox.Checked = GameOptionsIni.GetBool(s, "NumericalHealth", false);
             SmartPipsCheckBox.Checked = GameOptionsIni.GetBool(s, "SmartPips", false);
             SelectionCircleCheckBox.Checked = GameOptionsIni.GetBool(s, "SelectionCircle", false);
@@ -602,6 +635,7 @@ namespace Contra
             SmartSelectionUseMouseCheckBox.Checked = GameOptionsIni.GetFlag(s, "SmartSelectionUseMouse", true);
             SmartCommandGroupCheckBox.Checked = GameOptionsIni.GetFlag(s, "SmartCommandGroup", true);
             LowLatencyCheckBox.Checked = GameOptionsIni.GetFlag(s, "LowLatency", false);
+            ScreenEdgeScrollWindowedCheckBox.Checked = GameOptionsIni.GetBool(s, "ScreenEdgeScrollInWindowedApp", true);
 
             // Grid hotkeys. A layout that is not one of the presets shows as the first one, as in
             // the game, but is written back unchanged unless a preset is chosen.
@@ -641,6 +675,25 @@ namespace Contra
             string blips = GameOptionsIni.GetValue(s, "BlipSize", "Large");
             BlipSizeCheckBox.Checked = !(string.Equals(blips, "Small", StringComparison.OrdinalIgnoreCase) || blips == "0");
 
+            // Interface. An unknown style is the same as none to the game.
+            string style = GameOptionsIni.GetValue(s, "InterfaceStyle", null);
+            InterfaceStyleComboBox.SelectedIndex =
+                Math.Max(Array.FindIndex(InterfaceStyles, n => n != null && string.Equals(n, style, StringComparison.OrdinalIgnoreCase)), 0);
+            BuildQueueBarCheckBox.Checked = GameOptionsIni.GetFlag(s, "BuildQueueBar", true);
+            QueueBarCheckBox.Checked = GameOptionsIni.GetFlag(s, "QueueBar", false);
+            SidePowersCheckBox.Checked = GameOptionsIni.GetFlag(s, "SidePowers", false);
+            PlayAudioInBackgroundCheckBox.Checked = GameOptionsIni.GetBool(s, "PlayAudioInBackground", false);
+
+            // Voice chat
+            VoiceChatCheckBox.Checked = GameOptionsIni.GetFlag(s, "VoiceChat", true);
+            VoiceOpenMicCheckBox.Checked = GameOptionsIni.GetFlag(s, "VoiceOpenMic", false);
+            VoiceTalkAllCheckBox.Checked = GameOptionsIni.GetFlag(s, "VoiceTalkAll", false);
+            VoiceMicBoostCheckBox.Checked = GameOptionsIni.GetFlag(s, "VoiceMicBoost", false);
+            VoiceIndicatorComboBox.SelectedItem =
+                MatchMode(VoiceIndicatorComboBox, GameOptionsIni.GetValue(s, "VoiceIndicator", "Default"), "Default", false);
+            VoiceChatVolumeUpDown.Value = Clamp(GameOptionsIni.GetInt(s, "VoiceChatVolume", 100), VoiceChatVolumeUpDown);
+            VoiceChatMicGainUpDown.Value = Clamp(GameOptionsIni.GetInt(s, "VoiceChatMicGain", 100), VoiceChatMicGainUpDown);
+
             // Graphics. TextureFilter takes names only, and unknown text is None to the engine --
             // so a typo shows as None here too rather than as the default it is not getting.
             TextureFilterComboBox.SelectedItem =
@@ -656,6 +709,10 @@ namespace Contra
             // Exactly one of the offered caps; anything else is 240 to the game.
             int fpsLimit = Array.IndexOf(RenderFpsLimits, GameOptionsIni.GetInt(s, "RenderFPSLimit", 240));
             RenderFpsLimitComboBox.SelectedIndex = fpsLimit >= 0 ? fpsLimit : Array.IndexOf(RenderFpsLimits, 240);
+            // Without the key the game syncs in fullscreen and does not in a window.
+            bool windowed = Properties.Settings.Default.Windowed
+                || GameOptionsIni.GetFlag(s, "Windowed", false) || GameOptionsIni.GetFlag(s, "BorderlessWindow", false);
+            VSyncCheckBox.Checked = loadedVSync = GameOptionsIni.GetFlag(s, "VSync", !windowed);
             AmbientOcclusionCheckBox.Checked = GameOptionsIni.GetFlag(s, "AmbientOcclusion", false);
             SoftParticlesCheckBox.Checked = GameOptionsIni.GetFlag(s, "SoftParticles", true);
             ShadowMapCheckBox.Checked = GameOptionsIni.GetFlag(s, "ShadowMap", true);
@@ -673,7 +730,9 @@ namespace Contra
             HeightBlendCheckBox.Checked = GameOptionsIni.GetFlag(s, "HeightBlend", true);
             DynamicLightsCheckBox.Checked = GameOptionsIni.GetFlag(s, "DynamicLights", true);
             PixelLightsCheckBox.Checked = GameOptionsIni.GetFlag(s, "PixelLights", true);
-            PathTracingCheckBox.Checked = GameOptionsIni.GetFlag(s, "PathTracing", false);
+            // The yes and no of older files read as Quality and Off.
+            PathTracingComboBox.SelectedItem = MatchMode(PathTracingComboBox, GameOptionsIni.GetValue(s, "PathTracing", "Off"),
+                GameOptionsIni.GetFlag(s, "PathTracing", false) ? "Quality" : "Off", false);
             HQSkyCheckBox.Checked = GameOptionsIni.GetFlag(s, "HQSky", true);
             WaterReflectionsCheckBox.Checked = GameOptionsIni.GetFlag(s, "WaterReflections", true);
             ShorelineFoamCheckBox.Checked = GameOptionsIni.GetFlag(s, "ShorelineFoam", true);
@@ -686,6 +745,7 @@ namespace Contra
             UpdateOverlayEnabledState();
             UpdateGridEnabledState();
             UpdateRadarEnabledState();
+            UpdateVoiceEnabledState();
             UpdateGraphicsEnabledState();
             UpdateColourSwatches();
         }
@@ -787,7 +847,7 @@ namespace Contra
         }
 
         /// <summary>
-        /// Write the engine settings back. One read and one write for both pages, rather than a
+        /// Write the engine settings back. One read and one write for every page, rather than a
         /// read/write pair per setting as the retail options do. Keys the launcher does not show --
         /// the debug views among them -- are left exactly as they are.
         /// </summary>
@@ -805,6 +865,7 @@ namespace Contra
             s = GameOptionsIni.SetValue(s, "BuildTimerDisplayMode", SelectedText(BuildTimerComboBox, "None"));
             s = GameOptionsIni.SetValue(s, "AlliedDecalMode", SelectedText(AlliedDecalComboBox, "House"));
             s = GameOptionsIni.SetValue(s, "HouseColorMode", SelectedText(HouseColorComboBox, "Default"));
+            s = GameOptionsIni.SetValue(s, "HealthBarColor", SelectedText(HealthBarColorComboBox, "Default"));
             s = GameOptionsIni.SetBool(s, "NumericalHealth", NumericalHealthCheckBox.Checked);
             s = GameOptionsIni.SetBool(s, "SmartPips", SmartPipsCheckBox.Checked);
             s = GameOptionsIni.SetBool(s, "SelectionCircle", SelectionCircleCheckBox.Checked);
@@ -822,6 +883,7 @@ namespace Contra
             s = GameOptionsIni.SetBool(s, "SmartSelectionUseMouse", SmartSelectionUseMouseCheckBox.Checked);
             s = GameOptionsIni.SetBool(s, "SmartCommandGroup", SmartCommandGroupCheckBox.Checked);
             s = GameOptionsIni.SetBool(s, "LowLatency", LowLatencyCheckBox.Checked);
+            s = GameOptionsIni.SetBool(s, "ScreenEdgeScrollInWindowedApp", ScreenEdgeScrollWindowedCheckBox.Checked);
 
             // Grid hotkeys
             s = GameOptionsIni.SetBool(s, "GridHotkeys", GridHotkeysCheckBox.Checked);
@@ -851,6 +913,25 @@ namespace Contra
             s = GameOptionsIni.SetBool(s, "NewRadar", NewRadarCheckBox.Checked);
             s = GameOptionsIni.SetValue(s, "BlipSize", BlipSizeCheckBox.Checked ? "Large" : "Small");
 
+            // Interface
+            string style = InterfaceStyles[Math.Max(InterfaceStyleComboBox.SelectedIndex, 0)];
+            s = style != null
+                ? GameOptionsIni.SetValue(s, "InterfaceStyle", style)
+                : GameOptionsIni.RemoveValue(s, "InterfaceStyle");
+            s = GameOptionsIni.SetBool(s, "BuildQueueBar", BuildQueueBarCheckBox.Checked);
+            s = GameOptionsIni.SetBool(s, "QueueBar", QueueBarCheckBox.Checked);
+            s = GameOptionsIni.SetBool(s, "SidePowers", SidePowersCheckBox.Checked);
+            s = GameOptionsIni.SetBool(s, "PlayAudioInBackground", PlayAudioInBackgroundCheckBox.Checked);
+
+            // Voice chat
+            s = GameOptionsIni.SetBool(s, "VoiceChat", VoiceChatCheckBox.Checked);
+            s = GameOptionsIni.SetBool(s, "VoiceOpenMic", VoiceOpenMicCheckBox.Checked);
+            s = GameOptionsIni.SetBool(s, "VoiceTalkAll", VoiceTalkAllCheckBox.Checked);
+            s = GameOptionsIni.SetBool(s, "VoiceMicBoost", VoiceMicBoostCheckBox.Checked);
+            s = GameOptionsIni.SetValue(s, "VoiceIndicator", SelectedText(VoiceIndicatorComboBox, "Default"));
+            s = GameOptionsIni.SetInt(s, "VoiceChatVolume", (int)VoiceChatVolumeUpDown.Value);
+            s = GameOptionsIni.SetInt(s, "VoiceChatMicGain", (int)VoiceChatMicGainUpDown.Value);
+
             // Graphics
             int superSampling = SelectedValue(SuperSamplingComboBox, SuperSamplingValues, 100);
             s = GameOptionsIni.SetValue(s, "TextureFilter", SelectedText(TextureFilterComboBox, "Bilinear"));
@@ -861,6 +942,10 @@ namespace Contra
             // Anti-aliasing out while supersampling is on -- so that is when it is written as off.
             s = GameOptionsIni.SetInt(s, "AntiAliasing",
                 superSampling > 100 ? 0 : SelectedValue(AntiAliasingComboBox, AntiAliasingValues, 0));
+            if (VSyncCheckBox.Checked != loadedVSync)
+            {
+                s = GameOptionsIni.SetBool(s, "VSync", VSyncCheckBox.Checked);
+            }
             s = GameOptionsIni.SetBool(s, "AmbientOcclusion", AmbientOcclusionCheckBox.Checked);
             s = GameOptionsIni.SetBool(s, "SoftParticles", SoftParticlesCheckBox.Checked);
             s = GameOptionsIni.SetBool(s, "ShadowMap", ShadowMapCheckBox.Checked);
@@ -876,7 +961,7 @@ namespace Contra
             s = GameOptionsIni.SetBool(s, "HeightBlend", HeightBlendCheckBox.Checked);
             s = GameOptionsIni.SetBool(s, "DynamicLights", DynamicLightsCheckBox.Checked);
             s = GameOptionsIni.SetBool(s, "PixelLights", PixelLightsCheckBox.Checked);
-            s = GameOptionsIni.SetBool(s, "PathTracing", PathTracingCheckBox.Checked);
+            s = GameOptionsIni.SetValue(s, "PathTracing", SelectedText(PathTracingComboBox, "Off"));
             s = GameOptionsIni.SetBool(s, "HQSky", HQSkyCheckBox.Checked);
             s = GameOptionsIni.SetBool(s, "WaterReflections", WaterReflectionsCheckBox.Checked);
             s = GameOptionsIni.SetBool(s, "ShorelineFoam", ShorelineFoamCheckBox.Checked);
@@ -924,6 +1009,10 @@ namespace Contra
                        "Basic: вы - синим цветом Contra, союзники - золотым, враги - красным: на моделях, обломках, радаре и при выделении. Нейтральные сохраняют свой цвет. Меняется только ваш вид. В игре переключается через Ctrl+Shift+G.",
                        "Basic: Sie im Contra-Mehrspielerblau, Verbündete in Gold, Gegner in Rot - auf Modellen, Wracks, Radarpunkten und beim Auswahlblitz. Neutrale behalten ihre Farbe. Nur Ihre Ansicht ändert sich. Im Spiel mit Strg+Umschalt+G umschaltbar."),
                    HouseColorLabel, HouseColorComboBox);
+            SetTip(Tip("Default: green to red by health. HouseColor: in the owner's player colour.",
+                       "Default: от зелёного к красному по здоровью. HouseColor: цветом владельца.",
+                       "Default: von Grün nach Rot je nach Zustand. HouseColor: in der Farbe des Besitzers."),
+                   HealthBarColorLabel, HealthBarColorComboBox);
             SetTip(Tip("Show exact hit points beside the health bar.",
                        "Показывать точное число очков здоровья рядом с полосой.",
                        "Genaue Trefferpunkte neben dem Lebensbalken anzeigen."),
@@ -986,6 +1075,10 @@ namespace Contra
                        "Уменьшает задержку ввода, сокращая очередь кадров. Только версия Direct3D 9.",
                        "Verringert die Eingabeverzögerung durch weniger gepufferte Bilder. Nur Direct3D-9-Version."),
                    LowLatencyCheckBox);
+            SetTip(Tip("Scroll the camera when the cursor touches the screen edge in windowed and borderless mode. Needs cursor capture in game.",
+                       "Прокручивать камеру, когда курсор касается края экрана в оконном режиме и без рамки. Требует захвата курсора в игре.",
+                       "Die Kamera scrollen, wenn der Cursor im Fenster- und rahmenlosen Modus den Bildschirmrand berührt. Braucht die Cursor-Erfassung im Spiel."),
+                   ScreenEdgeScrollWindowedCheckBox);
 
             // ---- Game Options: Grid hotkeys
             // Ctrl and Alt keep their meta events; Shift deliberately does not, being how the
@@ -1039,6 +1132,58 @@ namespace Contra
                        "Größere Punkte auf dem vereinfachten Radar: besser lesbar, verschwimmen aber schneller in Gruppen. Wirkt nach einem Neustart des Spiels."),
                    BlipSizeCheckBox);
 
+            // ---- Interface
+            SetTip(Tip("The look of the control bar and menus: Contra's original bar, the Pro bar, or Contra's own version of the Pro bar. A style picked here or in the game overrides Pro in Control bar on the DISPLAY tab.",
+                       "Вид панели управления и меню: исходная панель Contra, панель Pro или версия Pro от Contra. Стиль, выбранный здесь или в игре, важнее варианта Pro панели управления на вкладке ЭКРАН.",
+                       "Das Aussehen von Kontrollleiste und Menüs: Contras ursprüngliche Leiste, die Pro-Leiste oder Contras eigene Pro-Version. Ein hier oder im Spiel gewählter Stil geht vor Pro bei der Kontrollleiste im Reiter ANZEIGE."),
+                   InterfaceStyleLabel, InterfaceStyleComboBox);
+            SetTip(Tip("Every queued unit and upgrade as an icon above the radar. Click one to select its building.",
+                       "Все юниты и улучшения в очереди значками над радаром. Щелчок выделяет их здание.",
+                       "Alle Einheiten und Upgrades in der Warteschlange als Symbole über dem Radar. Klick wählt das Gebäude aus."),
+                   BuildQueueBarCheckBox);
+            SetTip(Tip("Buttons at the top right for idle infantry, vehicles, aircraft and support units. Click selects one, Shift+click all of them.",
+                       "Кнопки справа вверху для бездействующей пехоты, техники, авиации и поддержки. Щелчок выделяет одного, Shift+щелчок - всех.",
+                       "Schaltflächen oben rechts für untätige Infanterie, Fahrzeuge, Flugzeuge und Unterstützung. Klick wählt eine Einheit, Umschalt+Klick alle."),
+                   QueueBarCheckBox);
+            SetTip(Tip("Show the general's powers as buttons on the right side of the screen instead of inside the Powers Menu.",
+                       "Показывать способности генерала кнопками справа на экране, а не в меню способностей.",
+                       "Die Generalsfähigkeiten als Schaltflächen am rechten Bildschirmrand statt im Fähigkeitenmenü anzeigen."),
+                   SidePowersCheckBox);
+            SetTip(Tip("Keep playing sound while another window is in front. Not on the in-game menu.",
+                       "Не отключать звук, когда активно другое окно. В игровом меню этого нет.",
+                       "Den Ton weiterspielen, während ein anderes Fenster aktiv ist. Nicht im Spielmenü."),
+                   PlayAudioInBackgroundCheckBox);
+
+            // ---- Interface: voice chat
+            SetTip(Tip("Talk with the players of a LAN or online lobby, and with your allies during the match.",
+                       "Говорите с игроками в лобби локальной или сетевой игры, а в матче - с союзниками.",
+                       "Mit den Spielern einer LAN- oder Online-Lobby sprechen, im Spiel mit den Verbündeten."),
+                   VoiceChatCheckBox);
+            SetTip(Tip("On: your voice is sent whenever you speak. Off: hold the voice chat key to talk, V by default.",
+                       "Вкл.: голос передаётся, когда вы говорите. Выкл.: удерживайте клавишу голосового чата, по умолчанию V.",
+                       "An: Ihre Stimme wird gesendet, sobald Sie sprechen. Aus: zum Sprechen die Sprachchat-Taste halten, standardmäßig V."),
+                   VoiceOpenMicCheckBox);
+            SetTip(Tip("Your enemies hear you too. Off: only your allies hear you during a match.",
+                       "Вас слышат и враги. Выкл.: в матче вас слышат только союзники.",
+                       "Auch Ihre Gegner hören Sie. Aus: im Spiel hören Sie nur Ihre Verbündeten."),
+                   VoiceTalkAllCheckBox);
+            SetTip(Tip("Triples the microphone level, for a quiet microphone.",
+                       "Втрое повышает уровень микрофона, если он тихий.",
+                       "Verdreifacht den Mikrofonpegel, für ein leises Mikrofon."),
+                   VoiceMicBoostCheckBox);
+            SetTip(Tip("Whose names show while they talk during a match. Default: your allies, and everyone while you talk to everyone.",
+                       "Чьи имена видны, когда они говорят в матче. Default: союзники, а при разговоре со всеми - все.",
+                       "Wessen Namen im Spiel beim Sprechen erscheinen. Default: Ihre Verbündeten, und alle, solange Sie mit allen sprechen."),
+                   VoiceIndicatorLabel, VoiceIndicatorComboBox);
+            SetTip(Tip("How loud you hear the other players. 100% is the normal level.",
+                       "Насколько громко вы слышите других игроков. 100% - обычный уровень.",
+                       "Wie laut Sie die anderen Spieler hören. 100 % ist der normale Pegel."),
+                   VoiceChatVolumeLabel, VoiceChatVolumeUpDown);
+            SetTip(Tip("How loud the other players hear you. 100% is the normal level.",
+                       "Насколько громко вас слышат другие игроки. 100% - обычный уровень.",
+                       "Wie laut die anderen Spieler Sie hören. 100 % ist der normale Pegel."),
+                   VoiceChatMicGainLabel, VoiceChatMicGainUpDown);
+
             // ---- Graphics: image quality
             SetTip(Tip("Texture smoothing at distance. Anisotropic = best quality, negligible cost.",
                        "Сглаживание текстур на расстоянии. Anisotropic — лучшее качество почти без затрат.",
@@ -1060,6 +1205,10 @@ namespace Contra
                        "Ограничение частоты кадров. VSync может ограничить сильнее; ниже скорости симуляции игры не опускается.",
                        "Bildratenbegrenzung. VSync kann niedriger begrenzen; sie fällt nie unter die Simulationsrate des Spiels."),
                    RenderFpsLimitLabel, RenderFpsLimitComboBox);
+            SetTip(Tip("Wait for the monitor's refresh before showing each frame. Stops tearing but can add a little input delay. Until you change it, it is on in fullscreen and off in a window.",
+                       "Ждать обновления монитора перед показом кадра. Убирает разрывы, но может немного задержать ввод. Пока вы его не измените, включено в полном экране и выключено в окне.",
+                       "Vor jedem Bild auf die Bildwiederholung des Monitors warten. Verhindert Tearing, kann aber die Eingabe leicht verzögern. Solange nichts geändert wird, im Vollbild an und im Fenster aus."),
+                   VSyncCheckBox);
             SetTip(Tip("Soft shadowing in corners and creases. Off in game while anti-aliasing is on, unless supersampling is.",
                        "Мягкое затенение в углах и складках. В игре отключено при сглаживании, если не включён суперсэмплинг.",
                        "Weiche Schatten in Ecken und Falten. Im Spiel aus, solange Kantenglättung an ist, außer bei Supersampling."),
@@ -1120,21 +1269,21 @@ namespace Contra
                        "Освещение каждого пикселя, а не вершины, — плавнее. Требует динамического света.",
                        "Licht pro Pixel statt pro Eckpunkt, für weicheres Licht. Braucht dynamische Lichter."),
                    PixelLightsCheckBox);
-            SetTip(Tip("Additive particles, laser beams, lamps and glowing model parts light nearby surfaces. Needs dynamic and per-pixel lights. Costs draw calls in busy scenes; no shadows, and light passes through walls.",
-                       "Аддитивные частицы, лазерные лучи, лампы и светящиеся части моделей освещают поверхности рядом. Требует динамического и попиксельного света. Нагружает отрисовку в насыщенных сценах; без теней, свет проходит сквозь стены.",
-                       "Additive Partikel, Laserstrahlen, Lampen und leuchtende Modellteile beleuchten nahe Flächen. Braucht dynamische Lichter und Licht pro Pixel. Kostet Draw Calls in vollen Szenen; keine Schatten, Licht geht durch Wände."),
-                   PathTracingCheckBox);
+            SetTip(Tip("Particles, lasers and glowing lamps light nearby surfaces. Quality: lights every surface exactly and costs many draws. Fast: adds the lights in one pass and looks softer. Needs dynamic and per-pixel lights.",
+                       "Частицы, лазеры и светящиеся лампы освещают поверхности рядом. Quality: точный свет на каждой поверхности, но много вызовов отрисовки. Fast: свет за один проход, мягче. Требует динамического и попиксельного света.",
+                       "Partikel, Laser und leuchtende Lampen beleuchten nahe Flächen. Quality: beleuchtet jede Fläche genau und kostet viele Draw Calls. Fast: fügt die Lichter in einem Durchgang hinzu und wirkt weicher. Braucht dynamische Lichter und Licht pro Pixel."),
+                   PathTracingLabel, PathTracingComboBox);
             SetTip(Tip("Soft drifting cloud shadows. Needs Cloud Shadows on the DISPLAY tab.",
                        "Мягкие плывущие тени облаков. Нужны «Тени облаков» на вкладке ЭКРАН.",
                        "Weiche ziehende Wolkenschatten. Braucht Wolkenschatten im Reiter ANZEIGE."),
                    HQSkyCheckBox);
-            SetTip(Tip("Reflections on water. Needs Smooth Water Borders on the DISPLAY tab.",
-                       "Отражения в воде. Нужны «Ровные края воды» на вкладке ЭКРАН.",
-                       "Spiegelungen auf dem Wasser. Braucht weiche Wasserränder im Reiter ANZEIGE."),
+            SetTip(Tip("Reflections on water. Needs New Water on the DISPLAY tab.",
+                       "Отражения в воде. Нужна «Новая вода» на вкладке ЭКРАН.",
+                       "Spiegelungen auf dem Wasser. Braucht „Neues Wasser“ im Reiter ANZEIGE."),
                    WaterReflectionsCheckBox);
-            SetTip(Tip("Foam where water meets the shore. Needs Smooth Water Borders on the DISPLAY tab.",
-                       "Пена у кромки воды. Нужны «Ровные края воды» на вкладке ЭКРАН.",
-                       "Schaum am Ufer. Braucht weiche Wasserränder im Reiter ANZEIGE."),
+            SetTip(Tip("Foam where water meets the shore. Needs New Water on the DISPLAY tab.",
+                       "Пена у кромки воды. Нужна «Новая вода» на вкладке ЭКРАН.",
+                       "Schaum am Ufer. Braucht „Neues Wasser“ im Reiter ANZEIGE."),
                    ShorelineFoamCheckBox);
             SetTip(Tip("Shader effects for each family of weapon effects. Not on the in-game menu.",
                        "Шейдерные эффекты для каждого семейства эффектов оружия. В игровом меню их нет.",
@@ -1201,12 +1350,14 @@ namespace Contra
                 GraphicsTabButton.Text = "ЭКРАН";
                 ShadersTabButton.Text = "ГРАФИКА";
                 GameOptionsTabButton.Text = "ИГРА";
+                InterfaceTabButton.Text = "ИНТЕРФЕЙС";
 
                 GameOptDisplayLabel.Text = "Отображение";
                 HealthBarModeLabel.Text = "Полосы здоровья:";
                 BuildTimerLabel.Text = "Таймеры постройки:";
                 AlliedDecalLabel.Text = "Метки союзников:";
                 HouseColorLabel.Text = "Цвета игроков:";
+                HealthBarColorLabel.Text = "Цвет полос здоровья:";
                 NumericalHealthCheckBox.Text = "Показывать числа здоровья";
                 SmartPipsCheckBox.Text = "Всегда показывать боезапас";
                 SelectionCircleCheckBox.Text = "Круг выделения";
@@ -1223,6 +1374,7 @@ namespace Contra
                 SmartSelectionUseMouseCheckBox.Text = "Умное выделение мышью";
                 SmartCommandGroupCheckBox.Text = "Строка групп юнитов";
                 LowLatencyCheckBox.Text = "Режим низкой задержки";
+                ScreenEdgeScrollWindowedCheckBox.Text = "Прокрутка у края экрана в окне";
                 GridHotkeysHeaderLabel.Text = "Сетка горячих клавиш";
                 GridHotkeysCheckBox.Text = "Включить сетку";
                 GridHotkeyLayoutLabel.Text = "Раскладка:";
@@ -1240,12 +1392,29 @@ namespace Contra
                 NewRadarCheckBox.Text = "Упрощённый радар";
                 BlipSizeCheckBox.Text = "Крупные метки на радаре";
 
+                InterfaceHeaderLabel.Text = "Интерфейс";
+                InterfaceStyleLabel.Text = "Стиль интерфейса:";
+                BuildQueueBarCheckBox.Text = "Панель очереди постройки";
+                QueueBarCheckBox.Text = "Счётчик бездействующих юнитов";
+                SidePowersCheckBox.Text = "Способности сбоку";
+                SoundHeaderLabel.Text = "Звук";
+                PlayAudioInBackgroundCheckBox.Text = "Не отключать звук в фоне";
+                VoiceHeaderLabel.Text = "Голосовой чат";
+                VoiceChatCheckBox.Text = "Включить голосовой чат";
+                VoiceOpenMicCheckBox.Text = "Активация голосом";
+                VoiceTalkAllCheckBox.Text = "Говорить со всеми в матче";
+                VoiceMicBoostCheckBox.Text = "Усилить микрофон";
+                VoiceIndicatorLabel.Text = "Кто говорит:";
+                VoiceChatVolumeLabel.Text = "Громкость приёма %:";
+                VoiceChatMicGainLabel.Text = "Громкость передачи %:";
+
                 ShadersQualityLabel.Text = "Качество изображения";
                 TextureFilterLabel.Text = "Фильтрация текстур:";
                 AnisotropicLevelLabel.Text = "Уровень анизотропии:";
                 AntiAliasingLabel.Text = "Сглаживание:";
                 SuperSamplingLabel.Text = "Суперсэмплинг:";
                 RenderFpsLimitLabel.Text = "Ограничение FPS:";
+                VSyncCheckBox.Text = "Вертикальная синхронизация";
                 AmbientOcclusionCheckBox.Text = "Фоновое затенение";
                 SoftParticlesCheckBox.Text = "Мягкие частицы";
                 ShadersShadowsLabel.Text = "Тени";
@@ -1263,7 +1432,7 @@ namespace Contra
                 ShadersLightsLabel.Text = "Освещение";
                 DynamicLightsCheckBox.Text = "Динамический свет";
                 PixelLightsCheckBox.Text = "Попиксельный свет";
-                PathTracingCheckBox.Text = "Трассировка путей";
+                PathTracingLabel.Text = "Трассировка путей:";
                 ShadersSkyWaterLabel.Text = "Небо и вода";
                 HQSkyCheckBox.Text = "Небо высокого качества";
                 WaterReflectionsCheckBox.Text = "Отражения в воде";
@@ -1281,12 +1450,14 @@ namespace Contra
             GraphicsTabButton.Text = "ANZEIGE";
             ShadersTabButton.Text = "GRAFIK";
             GameOptionsTabButton.Text = "SPIEL";
+            InterfaceTabButton.Text = "INTERFACE";
 
             GameOptDisplayLabel.Text = "Anzeige";
             HealthBarModeLabel.Text = "Lebensbalken:";
             BuildTimerLabel.Text = "Bauzeit-Anzeige:";
             AlliedDecalLabel.Text = "Verbündete Marker:";
             HouseColorLabel.Text = "Spielerfarben:";
+            HealthBarColorLabel.Text = "Farbe der Lebensbalken:";
             NumericalHealthCheckBox.Text = "Lebenspunkte als Zahl";
             SmartPipsCheckBox.Text = "Munition immer anzeigen";
             SelectionCircleCheckBox.Text = "Auswahlring";
@@ -1303,6 +1474,7 @@ namespace Contra
             SmartSelectionUseMouseCheckBox.Text = "Intelligente Auswahl per Maus";
             SmartCommandGroupCheckBox.Text = "Gruppenleiste";
             LowLatencyCheckBox.Text = "Niedrige Latenz";
+            ScreenEdgeScrollWindowedCheckBox.Text = "Scrollen am Bildschirmrand im Fenster";
             GridHotkeysHeaderLabel.Text = "Raster-Hotkeys";
             GridHotkeysCheckBox.Text = "Raster-Hotkeys benutzen";
             GridHotkeyLayoutLabel.Text = "Belegung:";
@@ -1320,12 +1492,29 @@ namespace Contra
             NewRadarCheckBox.Text = "Vereinfachtes Radar";
             BlipSizeCheckBox.Text = "Große Radarpunkte";
 
+            InterfaceHeaderLabel.Text = "Interface";
+            InterfaceStyleLabel.Text = "Interface-Stil:";
+            BuildQueueBarCheckBox.Text = "Bauschlangenleiste";
+            QueueBarCheckBox.Text = "Anzeige untätiger Einheiten";
+            SidePowersCheckBox.Text = "Fähigkeiten am Rand";
+            SoundHeaderLabel.Text = "Ton";
+            PlayAudioInBackgroundCheckBox.Text = "Ton im Hintergrund anlassen";
+            VoiceHeaderLabel.Text = "Sprachchat";
+            VoiceChatCheckBox.Text = "Sprachchat einschalten";
+            VoiceOpenMicCheckBox.Text = "Sprachaktivierung";
+            VoiceTalkAllCheckBox.Text = "Im Spiel mit allen sprechen";
+            VoiceMicBoostCheckBox.Text = "Mikrofon verstärken";
+            VoiceIndicatorLabel.Text = "Sprecheranzeige:";
+            VoiceChatVolumeLabel.Text = "Empfangslautstärke %:";
+            VoiceChatMicGainLabel.Text = "Sendelautstärke %:";
+
             ShadersQualityLabel.Text = "Bildqualität";
             TextureFilterLabel.Text = "Texturfilter:";
             AnisotropicLevelLabel.Text = "Anisotropie-Stufe:";
             AntiAliasingLabel.Text = "Kantenglättung:";
             SuperSamplingLabel.Text = "Supersampling:";
             RenderFpsLimitLabel.Text = "FPS-Grenze:";
+            VSyncCheckBox.Text = "Vertikale Synchronisation";
             AmbientOcclusionCheckBox.Text = "Umgebungsverdeckung";
             SoftParticlesCheckBox.Text = "Weiche Partikel";
             ShadersShadowsLabel.Text = "Schatten";
@@ -1343,7 +1532,7 @@ namespace Contra
             ShadersLightsLabel.Text = "Licht";
             DynamicLightsCheckBox.Text = "Dynamische Lichter";
             PixelLightsCheckBox.Text = "Licht pro Pixel";
-            PathTracingCheckBox.Text = "Path Tracing";
+            PathTracingLabel.Text = "Path Tracing:";
             ShadersSkyWaterLabel.Text = "Himmel und Wasser";
             HQSkyCheckBox.Text = "HQ-Himmel";
             WaterReflectionsCheckBox.Text = "Wasserspiegelungen";

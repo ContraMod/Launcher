@@ -170,7 +170,12 @@ namespace Contra
                 "Показва по-подробно осветление\nна земята.",
                 "Zeigt eine detailliertere Bodenbeleuchtung."),
             
-            ["SmoothWaterBordersDescription"] = lang => ChooseByLanguage(lang, "Smoothens water borders along the shores.", "Сглаживает границы воды.", "Згладжує межі води.", "Изглажда водните граници.", "Glättet Wasserränder."),
+            ["SmoothWaterBordersDescription"] = lang => ChooseByLanguage(lang,
+                "Water moves in waves, catches the sun\nand shadows, and shows the seabed.\nOff shows the old, faster flat water.",
+                "Вода с волнами, бликами, тенями\nи видимым дном. Выкл. - старая\nплоская вода, она быстрее.",
+                "Вода з хвилями, відблисками, тінями\nта видимим дном. Вимк. - стара\nпласка вода, вона швидша.",
+                "Вода с вълни, слънчеви отблясъци,\nсенки и видимо дъно. Изкл. - старата\nплоска вода, която е по-бърза.",
+                "Wasser mit Wellen, Sonnenglanz,\nSchatten und sichtbarem Grund. Aus ist\ndas alte flache Wasser, und schneller."),
             
             ["BehindBuildingsDescription"] = lang => ChooseByLanguage(lang, 
                 "Shows the silhouettes of units\nbehind buildings.",
@@ -196,11 +201,11 @@ namespace Contra
                 "Deaktiviert die automatische\nDetailanpassung. Deaktivieren Sie für\neine bessere Leistung."),
             
             ["HeatEffectsDescription"] = lang => ChooseByLanguage(lang, 
-                "Distorts the space around\nhot particle effects.",
-                "Искажает пространство вокруг\nэффектов горячих частиц.",
-                "Спотворює простір навколо ефектів\nгарячих частинок.",
-                "Изкривява пространството около\nефектите на горещи частици.",
-                "Verzerrt den Raum um\nheiße Partikeleffekte."),
+                "Heat shimmer around fire and jets,\nbent light in shockwaves and jammers.\nTurn off for better performance.",
+                "Дрожание воздуха у огня, искажения\nот ударных волн и глушилок.\nОтключите для производительности.",
+                "Тремтіння повітря біля вогню,\nспотворення від ударних хвиль і\nглушилок. Вимкніть для швидкості.",
+                "Трептене край огън и двигатели,\nизкривяване от ударни вълни и\nзаглушители. Изключете за скорост.",
+                "Hitzeflimmern um Feuer, Verzerrung\ndurch Druckwellen und Störsender.\nFür mehr Leistung ausschalten."),
             
             ["FogDescription"] = lang => ChooseByLanguage(lang, 
                 "Adds a gradient layer on the screen\ndepending on the map conditions.",

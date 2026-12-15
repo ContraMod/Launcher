@@ -87,12 +87,12 @@ namespace Contra
                 Shadows2DCheckBox.Text = "2D Тени";
                 CloudShadowsCheckBox.Text = "Тени облаков";
                 ExtraGroundLightingCheckBox.Text = "Освещение земли";
-                SmoothWaterBordersCheckBox.Text = "Ровные края воды";
+                SmoothWaterBordersCheckBox.Text = "Новая вода";
                 BehindBuildingsCheckBox.Text = "Юниты через здания";
                 ShowPropsCheckBox.Text = "Маленькие объекты";
                 ExtraAnimationsCheckBox.Text = "Дополнит. анимации";
                 DisableDynamicLODCheckBox.Text = "Откл. динам. ур. детал.";
-                HeatEffectsCheckBox.Text = "Тепловые эффекты";
+                HeatEffectsCheckBox.Text = "Шейдеры";
                 FogCheckBox.Text = "Эффект тумана";
                 LangFilterCheckBox.Text = "Языковый фильтр";
                 WaterEffectsCheckBox.Text = "Эффект воды";
@@ -113,12 +113,12 @@ namespace Contra
                 Shadows2DCheckBox.Text = "2D Тіні";
                 CloudShadowsCheckBox.Text = "Тіні хмар";
                 ExtraGroundLightingCheckBox.Text = "Освітлення землі";
-                SmoothWaterBordersCheckBox.Text = "Рівні краї води";
+                SmoothWaterBordersCheckBox.Text = "Нова вода";
                 BehindBuildingsCheckBox.Text = "Юніти через будинки";
                 ShowPropsCheckBox.Text = "Маленькі об'єкти";
                 ExtraAnimationsCheckBox.Text = "Додаткова анімація";
                 DisableDynamicLODCheckBox.Text = "Вимк. дин. рівень детал.";
-                HeatEffectsCheckBox.Text = "Теплові ефекти";
+                HeatEffectsCheckBox.Text = "Шейдери";
                 FogCheckBox.Text = "Ефект туману";
                 LangFilterCheckBox.Text = "Мовний фільтр";
                 WaterEffectsCheckBox.Text = "Водний ефект";
@@ -139,12 +139,12 @@ namespace Contra
                 Shadows2DCheckBox.Text = "2D сенки";
                 CloudShadowsCheckBox.Text = "Облачни сенки";
                 ExtraGroundLightingCheckBox.Text = "Осветление на земята";
-                SmoothWaterBordersCheckBox.Text = "Гладки водни граници";
+                SmoothWaterBordersCheckBox.Text = "Нова вода";
                 BehindBuildingsCheckBox.Text = "Единици през сгради";
                 ShowPropsCheckBox.Text = "Малки обекти";
                 ExtraAnimationsCheckBox.Text = "Допълнит. анимации";
                 DisableDynamicLODCheckBox.Text = "Изкл. дин. ниво на дет.";
-                HeatEffectsCheckBox.Text = "Топлинни ефекти";
+                HeatEffectsCheckBox.Text = "Шейдъри";
                 FogCheckBox.Text = "Мъглявинен ефект";
                 LangFilterCheckBox.Text = "Езиков филтър";
                 WaterEffectsCheckBox.Text = "Водни ефекти";
@@ -165,12 +165,12 @@ namespace Contra
                 Shadows2DCheckBox.Text = "2D-Schatten";
                 CloudShadowsCheckBox.Text = "Schatten der Wolken";
                 ExtraGroundLightingCheckBox.Text = "Bodenbeleuchtung";
-                SmoothWaterBordersCheckBox.Text = "Glatte Wasserränder";
+                SmoothWaterBordersCheckBox.Text = "Neues Wasser";
                 BehindBuildingsCheckBox.Text = "Einheiten hinter Gebäuden";
                 ShowPropsCheckBox.Text = "Kleine Objekte";
                 ExtraAnimationsCheckBox.Text = "Zusätzliche Animation";
                 DisableDynamicLODCheckBox.Text = "Dyn. Detailebene deaktiv.";
-                HeatEffectsCheckBox.Text = "Wärmeeffekte";
+                HeatEffectsCheckBox.Text = "Shader";
                 FogCheckBox.Text = "Nebel Effekte";
                 LangFilterCheckBox.Text = "Sprache Filter";
                 WaterEffectsCheckBox.Text = "Wassereffekt";
@@ -623,7 +623,7 @@ namespace Contra
         {
             GraphicsInfoPictureBox.Image = Properties.Resources.comp_watbord;
             ShowGraphicsInfo(SmoothWaterBordersCheckBox.Text,
-                Messages.GenerateMessage("PerformanceEffectLow", Globals.currentLanguage),
+                Messages.GenerateMessage("PerformanceEffectMedium", Globals.currentLanguage),
                 Messages.GenerateMessage("SmoothWaterBordersDescription", Globals.currentLanguage));
         }
         private void BehindBuildingsCheckBox_MouseHover(object sender, EventArgs e)

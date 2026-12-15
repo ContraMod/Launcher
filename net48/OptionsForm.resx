@@ -201,7 +201,7 @@
     <value>True</value>
   </data>
   <data name="NumericalHealthCheckBox.Location" type="System.Drawing.Point, System.Drawing">
-    <value>48, 124</value>
+    <value>48, 148</value>
   </data>
   <data name="NumericalHealthCheckBox.Size" type="System.Drawing.Size, System.Drawing">
     <value>142, 17</value>
@@ -228,7 +228,7 @@
     <value>True</value>
   </data>
   <data name="SmartPipsCheckBox.Location" type="System.Drawing.Point, System.Drawing">
-    <value>48, 144</value>
+    <value>48, 168</value>
   </data>
   <data name="SmartPipsCheckBox.Size" type="System.Drawing.Size, System.Drawing">
     <value>191, 17</value>
@@ -255,7 +255,7 @@
     <value>True</value>
   </data>
   <data name="SelectionCircleCheckBox.Location" type="System.Drawing.Point, System.Drawing">
-    <value>48, 164</value>
+    <value>48, 188</value>
   </data>
   <data name="SelectionCircleCheckBox.Size" type="System.Drawing.Size, System.Drawing">
     <value>145, 17</value>
@@ -282,7 +282,7 @@
     <value>True</value>
   </data>
   <data name="BuildTimerLabel.Location" type="System.Drawing.Point, System.Drawing">
-    <value>48, 56</value>
+    <value>48, 80</value>
   </data>
   <data name="BuildTimerLabel.Size" type="System.Drawing.Size, System.Drawing">
     <value>63, 13</value>
@@ -306,7 +306,7 @@
     <value>6</value>
   </data>
   <data name="BuildTimerComboBox.Location" type="System.Drawing.Point, System.Drawing">
-    <value>208, 52</value>
+    <value>208, 76</value>
   </data>
   <data name="BuildTimerComboBox.Size" type="System.Drawing.Size, System.Drawing">
     <value>150, 21</value>
@@ -438,7 +438,7 @@
     <value>Arial, 9pt, style=Bold</value>
   </data>
   <data name="GridHotkeysHeaderLabel.Location" type="System.Drawing.Point, System.Drawing">
-    <value>46, 280</value>
+    <value>46, 304</value>
   </data>
   <data name="GridHotkeysHeaderLabel.Size" type="System.Drawing.Size, System.Drawing">
     <value>78, 15</value>
@@ -465,7 +465,7 @@
     <value>True</value>
   </data>
   <data name="GridHotkeysCheckBox.Location" type="System.Drawing.Point, System.Drawing">
-    <value>48, 300</value>
+    <value>48, 324</value>
   </data>
   <data name="GridHotkeysCheckBox.Size" type="System.Drawing.Size, System.Drawing">
     <value>105, 17</value>
@@ -492,7 +492,7 @@
     <value>True</value>
   </data>
   <data name="GridHotkeyLayoutLabel.Location" type="System.Drawing.Point, System.Drawing">
-    <value>48, 324</value>
+    <value>48, 348</value>
   </data>
   <data name="GridHotkeyLayoutLabel.Size" type="System.Drawing.Size, System.Drawing">
     <value>126, 13</value>
@@ -522,7 +522,7 @@
     <value>Arial, 9pt, style=Bold</value>
   </data>
   <data name="HotkeyOverlayHeaderLabel.Location" type="System.Drawing.Point, System.Drawing">
-    <value>430, 212</value>
+    <value>430, 232</value>
   </data>
   <data name="HotkeyOverlayHeaderLabel.Size" type="System.Drawing.Size, System.Drawing">
     <value>152, 15</value>
@@ -549,7 +549,7 @@
     <value>True</value>
   </data>
   <data name="KeyboardOverlayCheckBox.Location" type="System.Drawing.Point, System.Drawing">
-    <value>432, 232</value>
+    <value>432, 252</value>
   </data>
   <data name="KeyboardOverlayCheckBox.Size" type="System.Drawing.Size, System.Drawing">
     <value>119, 17</value>
@@ -576,7 +576,7 @@
     <value>True</value>
   </data>
   <data name="KeyboardOverlayBackdropCheckBox.Location" type="System.Drawing.Point, System.Drawing">
-    <value>432, 252</value>
+    <value>432, 272</value>
   </data>
   <data name="KeyboardOverlayBackdropCheckBox.Size" type="System.Drawing.Size, System.Drawing">
     <value>133, 17</value>
@@ -603,7 +603,7 @@
     <value>True</value>
   </data>
   <data name="OverlayColourLabel.Location" type="System.Drawing.Point, System.Drawing">
-    <value>432, 272</value>
+    <value>432, 292</value>
   </data>
   <data name="OverlayColourLabel.Size" type="System.Drawing.Size, System.Drawing">
     <value>69, 13</value>
@@ -627,7 +627,7 @@
     <value>18</value>
   </data>
   <data name="OverlayRedUpDown.Location" type="System.Drawing.Point, System.Drawing">
-    <value>432, 290</value>
+    <value>432, 310</value>
   </data>
   <data name="OverlayRedUpDown.Size" type="System.Drawing.Size, System.Drawing">
     <value>60, 20</value>
@@ -648,7 +648,7 @@
     <value>19</value>
   </data>
   <data name="OverlayGreenUpDown.Location" type="System.Drawing.Point, System.Drawing">
-    <value>498, 290</value>
+    <value>498, 310</value>
   </data>
   <data name="OverlayGreenUpDown.Size" type="System.Drawing.Size, System.Drawing">
     <value>60, 20</value>
@@ -669,7 +669,7 @@
     <value>20</value>
   </data>
   <data name="OverlayBlueUpDown.Location" type="System.Drawing.Point, System.Drawing">
-    <value>564, 290</value>
+    <value>564, 310</value>
   </data>
   <data name="OverlayBlueUpDown.Size" type="System.Drawing.Size, System.Drawing">
     <value>60, 20</value>
@@ -693,7 +693,7 @@
     <value>True</value>
   </data>
   <data name="OverlayRgbHintLabel.Location" type="System.Drawing.Point, System.Drawing">
-    <value>432, 312</value>
+    <value>432, 332</value>
   </data>
   <data name="OverlayRgbHintLabel.Size" type="System.Drawing.Size, System.Drawing">
     <value>91, 13</value>
@@ -714,7 +714,7 @@
     <value>True</value>
   </data>
   <data name="BackdropColourLabel.Location" type="System.Drawing.Point, System.Drawing">
-    <value>432, 332</value>
+    <value>432, 352</value>
   </data>
   <data name="BackdropColourLabel.Size" type="System.Drawing.Size, System.Drawing">
     <value>89, 13</value>
@@ -738,7 +738,7 @@
     <value>23</value>
   </data>
   <data name="BackdropRedUpDown.Location" type="System.Drawing.Point, System.Drawing">
-    <value>432, 350</value>
+    <value>432, 370</value>
   </data>
   <data name="BackdropRedUpDown.Size" type="System.Drawing.Size, System.Drawing">
     <value>60, 20</value>
@@ -759,7 +759,7 @@
     <value>24</value>
   </data>
   <data name="BackdropGreenUpDown.Location" type="System.Drawing.Point, System.Drawing">
-    <value>498, 350</value>
+    <value>498, 370</value>
   </data>
   <data name="BackdropGreenUpDown.Size" type="System.Drawing.Size, System.Drawing">
     <value>60, 20</value>
@@ -780,7 +780,7 @@
     <value>25</value>
   </data>
   <data name="BackdropBlueUpDown.Location" type="System.Drawing.Point, System.Drawing">
-    <value>564, 350</value>
+    <value>564, 370</value>
   </data>
   <data name="BackdropBlueUpDown.Size" type="System.Drawing.Size, System.Drawing">
     <value>60, 20</value>
@@ -801,7 +801,7 @@
     <value>26</value>
   </data>
   <data name="BackdropOpacityUpDown.Location" type="System.Drawing.Point, System.Drawing">
-    <value>630, 350</value>
+    <value>630, 370</value>
   </data>
   <data name="BackdropOpacityUpDown.Size" type="System.Drawing.Size, System.Drawing">
     <value>60, 20</value>
@@ -825,7 +825,7 @@
     <value>True</value>
   </data>
   <data name="BackdropRgbHintLabel.Location" type="System.Drawing.Point, System.Drawing">
-    <value>432, 372</value>
+    <value>432, 392</value>
   </data>
   <data name="BackdropRgbHintLabel.Size" type="System.Drawing.Size, System.Drawing">
     <value>145, 13</value>
@@ -933,7 +933,7 @@
     <value>Contra.ContraComboBox, Contra_Launcher, Version=2.0.0.8, Culture=neutral, PublicKeyToken=null</value>
   </data>
   <data name="OverlayColourButton.Location" type="System.Drawing.Point, System.Drawing">
-    <value>630, 290</value>
+    <value>630, 310</value>
   </data>
   <data name="OverlayColourButton.Size" type="System.Drawing.Size, System.Drawing">
     <value>60, 20</value>
@@ -957,7 +957,7 @@
     <value>29</value>
   </data>
   <data name="BackdropColourButton.Location" type="System.Drawing.Point, System.Drawing">
-    <value>696, 350</value>
+    <value>696, 370</value>
   </data>
   <data name="BackdropColourButton.Size" type="System.Drawing.Size, System.Drawing">
     <value>60, 20</value>
@@ -1044,7 +1044,7 @@
     <value>Arial, 9pt, style=Bold</value>
   </data>
   <data name="GraphicsTabButton.Location" type="System.Drawing.Point, System.Drawing">
-    <value>170, 34</value>
+    <value>105, 34</value>
   </data>
   <data name="GraphicsTabButton.Size" type="System.Drawing.Size, System.Drawing">
     <value>140, 24</value>
@@ -1071,7 +1071,7 @@
     <value>Arial, 9pt, style=Bold</value>
   </data>
   <data name="GameOptionsTabButton.Location" type="System.Drawing.Point, System.Drawing">
-    <value>490, 34</value>
+    <value>405, 34</value>
   </data>
   <data name="GameOptionsTabButton.Size" type="System.Drawing.Size, System.Drawing">
     <value>140, 24</value>
@@ -1237,7 +1237,7 @@
     <value>59</value>
   </data>
   <data name="HeatEffectsCheckBox.Text" xml:space="preserve">
-    <value>Heat Effects</value>
+    <value>Shaders</value>
   </data>
   <data name="&gt;&gt;HeatEffectsCheckBox.Name" xml:space="preserve">
     <value>HeatEffectsCheckBox</value>
@@ -1600,7 +1600,7 @@
     <value>69</value>
   </data>
   <data name="SmoothWaterBordersCheckBox.Text" xml:space="preserve">
-    <value>Smooth Water Borders</value>
+    <value>New Water</value>
   </data>
   <data name="&gt;&gt;SmoothWaterBordersCheckBox.Name" xml:space="preserve">
     <value>SmoothWaterBordersCheckBox</value>
@@ -2676,7 +2676,7 @@
     <value>Arial, 9pt, style=Bold</value>
   </data>
   <data name="ShadersTabButton.Location" type="System.Drawing.Point, System.Drawing">
-    <value>330, 34</value>
+    <value>255, 34</value>
   </data>
   <data name="ShadersTabButton.Size" type="System.Drawing.Size, System.Drawing">
     <value>140, 24</value>
@@ -2703,7 +2703,7 @@
     <value>True</value>
   </data>
   <data name="AlliedDecalLabel.Location" type="System.Drawing.Point, System.Drawing">
-    <value>48, 80</value>
+    <value>48, 104</value>
   </data>
   <data name="AlliedDecalLabel.Size" type="System.Drawing.Size, System.Drawing">
     <value>104, 13</value>
@@ -2727,7 +2727,7 @@
     <value>31</value>
   </data>
   <data name="AlliedDecalComboBox.Location" type="System.Drawing.Point, System.Drawing">
-    <value>208, 76</value>
+    <value>208, 100</value>
   </data>
   <data name="AlliedDecalComboBox.Size" type="System.Drawing.Size, System.Drawing">
     <value>150, 21</value>
@@ -2751,7 +2751,7 @@
     <value>True</value>
   </data>
   <data name="ObjectDecalsCheckBox.Location" type="System.Drawing.Point, System.Drawing">
-    <value>48, 184</value>
+    <value>48, 208</value>
   </data>
   <data name="ObjectDecalsCheckBox.Size" type="System.Drawing.Size, System.Drawing">
     <value>90, 17</value>
@@ -2778,7 +2778,7 @@
     <value>True</value>
   </data>
   <data name="DefensesRangeCircleCheckBox.Location" type="System.Drawing.Point, System.Drawing">
-    <value>48, 204</value>
+    <value>48, 228</value>
   </data>
   <data name="DefensesRangeCircleCheckBox.Size" type="System.Drawing.Size, System.Drawing">
     <value>176, 17</value>
@@ -2805,7 +2805,7 @@
     <value>True</value>
   </data>
   <data name="SmoothUnitMotionCheckBox.Location" type="System.Drawing.Point, System.Drawing">
-    <value>48, 244</value>
+    <value>48, 268</value>
   </data>
   <data name="SmoothUnitMotionCheckBox.Size" type="System.Drawing.Size, System.Drawing">
     <value>118, 17</value>
@@ -2985,7 +2985,7 @@
     <value>41</value>
   </data>
   <data name="GridHotkeyLayoutComboBox.Location" type="System.Drawing.Point, System.Drawing">
-    <value>208, 320</value>
+    <value>208, 344</value>
   </data>
   <data name="GridHotkeyLayoutComboBox.Size" type="System.Drawing.Size, System.Drawing">
     <value>170, 21</value>
@@ -3009,7 +3009,7 @@
     <value>True</value>
   </data>
   <data name="GridHotkeyUnitOrdersCheckBox.Location" type="System.Drawing.Point, System.Drawing">
-    <value>48, 344</value>
+    <value>48, 368</value>
   </data>
   <data name="GridHotkeyUnitOrdersCheckBox.Size" type="System.Drawing.Size, System.Drawing">
     <value>160, 17</value>
@@ -3039,7 +3039,7 @@
     <value>Arial, 9pt, style=Bold</value>
   </data>
   <data name="RadarHeaderLabel.Location" type="System.Drawing.Point, System.Drawing">
-    <value>46, 380</value>
+    <value>46, 404</value>
   </data>
   <data name="RadarHeaderLabel.Size" type="System.Drawing.Size, System.Drawing">
     <value>40, 15</value>
@@ -3066,7 +3066,7 @@
     <value>True</value>
   </data>
   <data name="NewRadarCheckBox.Location" type="System.Drawing.Point, System.Drawing">
-    <value>48, 400</value>
+    <value>48, 424</value>
   </data>
   <data name="NewRadarCheckBox.Size" type="System.Drawing.Size, System.Drawing">
     <value>110, 17</value>
@@ -3093,7 +3093,7 @@
     <value>True</value>
   </data>
   <data name="BlipSizeCheckBox.Location" type="System.Drawing.Point, System.Drawing">
-    <value>64, 420</value>
+    <value>208, 424</value>
   </data>
   <data name="BlipSizeCheckBox.Size" type="System.Drawing.Size, System.Drawing">
     <value>112, 17</value>
@@ -4008,7 +4008,7 @@
     <value>True</value>
   </data>
   <data name="HouseColorLabel.Location" type="System.Drawing.Point, System.Drawing">
-    <value>48, 104</value>
+    <value>48, 128</value>
   </data>
   <data name="HouseColorLabel.Size" type="System.Drawing.Size, System.Drawing">
     <value>79, 13</value>
@@ -4032,7 +4032,7 @@
     <value>47</value>
   </data>
   <data name="HouseColorComboBox.Location" type="System.Drawing.Point, System.Drawing">
-    <value>208, 100</value>
+    <value>208, 124</value>
   </data>
   <data name="HouseColorComboBox.Size" type="System.Drawing.Size, System.Drawing">
     <value>150, 21</value>
@@ -4056,7 +4056,7 @@
     <value>True</value>
   </data>
   <data name="VeterancyLevelCheckBox.Location" type="System.Drawing.Point, System.Drawing">
-    <value>48, 224</value>
+    <value>48, 248</value>
   </data>
   <data name="VeterancyLevelCheckBox.Size" type="System.Drawing.Size, System.Drawing">
     <value>100, 17</value>
@@ -4250,33 +4250,6 @@
   <data name="&gt;&gt;BloomSizeUpDown.ZOrder" xml:space="preserve">
     <value>42</value>
   </data>
-  <data name="PathTracingCheckBox.AutoSize" type="System.Boolean, mscorlib">
-    <value>True</value>
-  </data>
-  <data name="PathTracingCheckBox.Location" type="System.Drawing.Point, System.Drawing">
-    <value>464, 164</value>
-  </data>
-  <data name="PathTracingCheckBox.Size" type="System.Drawing.Size, System.Drawing">
-    <value>84, 17</value>
-  </data>
-  <data name="PathTracingCheckBox.TabIndex" type="System.Int32, mscorlib">
-    <value>43</value>
-  </data>
-  <data name="PathTracingCheckBox.Text" xml:space="preserve">
-    <value>Path tracing</value>
-  </data>
-  <data name="&gt;&gt;PathTracingCheckBox.Name" xml:space="preserve">
-    <value>PathTracingCheckBox</value>
-  </data>
-  <data name="&gt;&gt;PathTracingCheckBox.Type" xml:space="preserve">
-    <value>Contra.ContraCheckBox, Contra_Launcher, Version=2.0.0.8, Culture=neutral, PublicKeyToken=null</value>
-  </data>
-  <data name="&gt;&gt;PathTracingCheckBox.Parent" xml:space="preserve">
-    <value>ShadersPage</value>
-  </data>
-  <data name="&gt;&gt;PathTracingCheckBox.ZOrder" xml:space="preserve">
-    <value>43</value>
-  </data>
   <data name="FluidShadersCheckBox.AutoSize" type="System.Boolean, mscorlib">
     <value>True</value>
   </data>
@@ -4303,5 +4276,701 @@
   </data>
   <data name="&gt;&gt;FluidShadersCheckBox.ZOrder" xml:space="preserve">
     <value>44</value>
+  </data>
+  <data name="HealthBarColorLabel.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="HealthBarColorLabel.Location" type="System.Drawing.Point, System.Drawing">
+    <value>48, 56</value>
+  </data>
+  <data name="HealthBarColorLabel.Size" type="System.Drawing.Size, System.Drawing">
+    <value>94, 13</value>
+  </data>
+  <data name="HealthBarColorLabel.TabIndex" type="System.Int32, mscorlib">
+    <value>51</value>
+  </data>
+  <data name="HealthBarColorLabel.Text" xml:space="preserve">
+    <value>Health bar colours:</value>
+  </data>
+  <data name="&gt;&gt;HealthBarColorLabel.Name" xml:space="preserve">
+    <value>HealthBarColorLabel</value>
+  </data>
+  <data name="&gt;&gt;HealthBarColorLabel.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;HealthBarColorLabel.Parent" xml:space="preserve">
+    <value>GameOptionsPage</value>
+  </data>
+  <data name="&gt;&gt;HealthBarColorLabel.ZOrder" xml:space="preserve">
+    <value>51</value>
+  </data>
+  <data name="HealthBarColorComboBox.Location" type="System.Drawing.Point, System.Drawing">
+    <value>208, 52</value>
+  </data>
+  <data name="HealthBarColorComboBox.Size" type="System.Drawing.Size, System.Drawing">
+    <value>150, 21</value>
+  </data>
+  <data name="HealthBarColorComboBox.TabIndex" type="System.Int32, mscorlib">
+    <value>52</value>
+  </data>
+  <data name="&gt;&gt;HealthBarColorComboBox.Name" xml:space="preserve">
+    <value>HealthBarColorComboBox</value>
+  </data>
+  <data name="&gt;&gt;HealthBarColorComboBox.Type" xml:space="preserve">
+    <value>Contra.ContraComboBox, Contra_Launcher, Version=2.0.0.8, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;HealthBarColorComboBox.Parent" xml:space="preserve">
+    <value>GameOptionsPage</value>
+  </data>
+  <data name="&gt;&gt;HealthBarColorComboBox.ZOrder" xml:space="preserve">
+    <value>52</value>
+  </data>
+  <data name="ScreenEdgeScrollWindowedCheckBox.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="ScreenEdgeScrollWindowedCheckBox.Location" type="System.Drawing.Point, System.Drawing">
+    <value>432, 196</value>
+  </data>
+  <data name="ScreenEdgeScrollWindowedCheckBox.Size" type="System.Drawing.Size, System.Drawing">
+    <value>150, 17</value>
+  </data>
+  <data name="ScreenEdgeScrollWindowedCheckBox.TabIndex" type="System.Int32, mscorlib">
+    <value>53</value>
+  </data>
+  <data name="ScreenEdgeScrollWindowedCheckBox.Text" xml:space="preserve">
+    <value>Edge scroll when windowed</value>
+  </data>
+  <data name="&gt;&gt;ScreenEdgeScrollWindowedCheckBox.Name" xml:space="preserve">
+    <value>ScreenEdgeScrollWindowedCheckBox</value>
+  </data>
+  <data name="&gt;&gt;ScreenEdgeScrollWindowedCheckBox.Type" xml:space="preserve">
+    <value>Contra.ContraCheckBox, Contra_Launcher, Version=2.0.0.8, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ScreenEdgeScrollWindowedCheckBox.Parent" xml:space="preserve">
+    <value>GameOptionsPage</value>
+  </data>
+  <data name="&gt;&gt;ScreenEdgeScrollWindowedCheckBox.ZOrder" xml:space="preserve">
+    <value>53</value>
+  </data>
+  <data name="VSyncCheckBox.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="VSyncCheckBox.Location" type="System.Drawing.Point, System.Drawing">
+    <value>208, 148</value>
+  </data>
+  <data name="VSyncCheckBox.Size" type="System.Drawing.Size, System.Drawing">
+    <value>84, 17</value>
+  </data>
+  <data name="VSyncCheckBox.TabIndex" type="System.Int32, mscorlib">
+    <value>45</value>
+  </data>
+  <data name="VSyncCheckBox.Text" xml:space="preserve">
+    <value>Vertical sync</value>
+  </data>
+  <data name="&gt;&gt;VSyncCheckBox.Name" xml:space="preserve">
+    <value>VSyncCheckBox</value>
+  </data>
+  <data name="&gt;&gt;VSyncCheckBox.Type" xml:space="preserve">
+    <value>Contra.ContraCheckBox, Contra_Launcher, Version=2.0.0.8, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;VSyncCheckBox.Parent" xml:space="preserve">
+    <value>ShadersPage</value>
+  </data>
+  <data name="&gt;&gt;VSyncCheckBox.ZOrder" xml:space="preserve">
+    <value>45</value>
+  </data>
+  <data name="PathTracingLabel.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="PathTracingLabel.Location" type="System.Drawing.Point, System.Drawing">
+    <value>464, 168</value>
+  </data>
+  <data name="PathTracingLabel.Size" type="System.Drawing.Size, System.Drawing">
+    <value>67, 13</value>
+  </data>
+  <data name="PathTracingLabel.TabIndex" type="System.Int32, mscorlib">
+    <value>46</value>
+  </data>
+  <data name="PathTracingLabel.Text" xml:space="preserve">
+    <value>Path tracing:</value>
+  </data>
+  <data name="&gt;&gt;PathTracingLabel.Name" xml:space="preserve">
+    <value>PathTracingLabel</value>
+  </data>
+  <data name="&gt;&gt;PathTracingLabel.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;PathTracingLabel.Parent" xml:space="preserve">
+    <value>ShadersPage</value>
+  </data>
+  <data name="&gt;&gt;PathTracingLabel.ZOrder" xml:space="preserve">
+    <value>46</value>
+  </data>
+  <data name="PathTracingComboBox.Location" type="System.Drawing.Point, System.Drawing">
+    <value>592, 164</value>
+  </data>
+  <data name="PathTracingComboBox.Size" type="System.Drawing.Size, System.Drawing">
+    <value>150, 21</value>
+  </data>
+  <data name="PathTracingComboBox.TabIndex" type="System.Int32, mscorlib">
+    <value>47</value>
+  </data>
+  <data name="&gt;&gt;PathTracingComboBox.Name" xml:space="preserve">
+    <value>PathTracingComboBox</value>
+  </data>
+  <data name="&gt;&gt;PathTracingComboBox.Type" xml:space="preserve">
+    <value>Contra.ContraComboBox, Contra_Launcher, Version=2.0.0.8, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;PathTracingComboBox.Parent" xml:space="preserve">
+    <value>ShadersPage</value>
+  </data>
+  <data name="&gt;&gt;PathTracingComboBox.ZOrder" xml:space="preserve">
+    <value>47</value>
+  </data>
+  <data name="InterfacePage.Location" type="System.Drawing.Point, System.Drawing">
+    <value>0, 70</value>
+  </data>
+  <data name="InterfacePage.Size" type="System.Drawing.Size, System.Drawing">
+    <value>800, 445</value>
+  </data>
+  <data name="InterfacePage.TabIndex" type="System.Int32, mscorlib">
+    <value>35</value>
+  </data>
+  <data name="&gt;&gt;InterfacePage.Name" xml:space="preserve">
+    <value>InterfacePage</value>
+  </data>
+  <data name="&gt;&gt;InterfacePage.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Panel, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;InterfacePage.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;InterfacePage.ZOrder" xml:space="preserve">
+    <value>35</value>
+  </data>
+  <data name="InterfaceTabButton.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 9pt, style=Bold</value>
+  </data>
+  <data name="InterfaceTabButton.Location" type="System.Drawing.Point, System.Drawing">
+    <value>555, 34</value>
+  </data>
+  <data name="InterfaceTabButton.Size" type="System.Drawing.Size, System.Drawing">
+    <value>140, 24</value>
+  </data>
+  <data name="InterfaceTabButton.TabIndex" type="System.Int32, mscorlib">
+    <value>36</value>
+  </data>
+  <data name="InterfaceTabButton.Text" xml:space="preserve">
+    <value>INTERFACE / VOICE</value>
+  </data>
+  <data name="&gt;&gt;InterfaceTabButton.Name" xml:space="preserve">
+    <value>InterfaceTabButton</value>
+  </data>
+  <data name="&gt;&gt;InterfaceTabButton.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;InterfaceTabButton.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;InterfaceTabButton.ZOrder" xml:space="preserve">
+    <value>36</value>
+  </data>
+  <data name="InterfaceHeaderLabel.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="InterfaceHeaderLabel.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 9pt, style=Bold</value>
+  </data>
+  <data name="InterfaceHeaderLabel.Location" type="System.Drawing.Point, System.Drawing">
+    <value>46, 8</value>
+  </data>
+  <data name="InterfaceHeaderLabel.Size" type="System.Drawing.Size, System.Drawing">
+    <value>56, 15</value>
+  </data>
+  <data name="InterfaceHeaderLabel.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="InterfaceHeaderLabel.Text" xml:space="preserve">
+    <value>Interface</value>
+  </data>
+  <data name="&gt;&gt;InterfaceHeaderLabel.Name" xml:space="preserve">
+    <value>InterfaceHeaderLabel</value>
+  </data>
+  <data name="&gt;&gt;InterfaceHeaderLabel.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;InterfaceHeaderLabel.Parent" xml:space="preserve">
+    <value>InterfacePage</value>
+  </data>
+  <data name="&gt;&gt;InterfaceHeaderLabel.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="InterfaceStyleLabel.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="InterfaceStyleLabel.Location" type="System.Drawing.Point, System.Drawing">
+    <value>48, 32</value>
+  </data>
+  <data name="InterfaceStyleLabel.Size" type="System.Drawing.Size, System.Drawing">
+    <value>76, 13</value>
+  </data>
+  <data name="InterfaceStyleLabel.TabIndex" type="System.Int32, mscorlib">
+    <value>1</value>
+  </data>
+  <data name="InterfaceStyleLabel.Text" xml:space="preserve">
+    <value>Interface style:</value>
+  </data>
+  <data name="&gt;&gt;InterfaceStyleLabel.Name" xml:space="preserve">
+    <value>InterfaceStyleLabel</value>
+  </data>
+  <data name="&gt;&gt;InterfaceStyleLabel.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;InterfaceStyleLabel.Parent" xml:space="preserve">
+    <value>InterfacePage</value>
+  </data>
+  <data name="&gt;&gt;InterfaceStyleLabel.ZOrder" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="InterfaceStyleComboBox.Location" type="System.Drawing.Point, System.Drawing">
+    <value>208, 28</value>
+  </data>
+  <data name="InterfaceStyleComboBox.Size" type="System.Drawing.Size, System.Drawing">
+    <value>170, 21</value>
+  </data>
+  <data name="InterfaceStyleComboBox.TabIndex" type="System.Int32, mscorlib">
+    <value>2</value>
+  </data>
+  <data name="&gt;&gt;InterfaceStyleComboBox.Name" xml:space="preserve">
+    <value>InterfaceStyleComboBox</value>
+  </data>
+  <data name="&gt;&gt;InterfaceStyleComboBox.Type" xml:space="preserve">
+    <value>Contra.ContraComboBox, Contra_Launcher, Version=2.0.0.8, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;InterfaceStyleComboBox.Parent" xml:space="preserve">
+    <value>InterfacePage</value>
+  </data>
+  <data name="&gt;&gt;InterfaceStyleComboBox.ZOrder" xml:space="preserve">
+    <value>2</value>
+  </data>
+  <data name="BuildQueueBarCheckBox.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="BuildQueueBarCheckBox.Location" type="System.Drawing.Point, System.Drawing">
+    <value>48, 52</value>
+  </data>
+  <data name="BuildQueueBarCheckBox.Size" type="System.Drawing.Size, System.Drawing">
+    <value>98, 17</value>
+  </data>
+  <data name="BuildQueueBarCheckBox.TabIndex" type="System.Int32, mscorlib">
+    <value>3</value>
+  </data>
+  <data name="BuildQueueBarCheckBox.Text" xml:space="preserve">
+    <value>Build queue bar</value>
+  </data>
+  <data name="&gt;&gt;BuildQueueBarCheckBox.Name" xml:space="preserve">
+    <value>BuildQueueBarCheckBox</value>
+  </data>
+  <data name="&gt;&gt;BuildQueueBarCheckBox.Type" xml:space="preserve">
+    <value>Contra.ContraCheckBox, Contra_Launcher, Version=2.0.0.8, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;BuildQueueBarCheckBox.Parent" xml:space="preserve">
+    <value>InterfacePage</value>
+  </data>
+  <data name="&gt;&gt;BuildQueueBarCheckBox.ZOrder" xml:space="preserve">
+    <value>3</value>
+  </data>
+  <data name="QueueBarCheckBox.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="QueueBarCheckBox.Location" type="System.Drawing.Point, System.Drawing">
+    <value>48, 72</value>
+  </data>
+  <data name="QueueBarCheckBox.Size" type="System.Drawing.Size, System.Drawing">
+    <value>97, 17</value>
+  </data>
+  <data name="QueueBarCheckBox.TabIndex" type="System.Int32, mscorlib">
+    <value>4</value>
+  </data>
+  <data name="QueueBarCheckBox.Text" xml:space="preserve">
+    <value>Idle unit tracker</value>
+  </data>
+  <data name="&gt;&gt;QueueBarCheckBox.Name" xml:space="preserve">
+    <value>QueueBarCheckBox</value>
+  </data>
+  <data name="&gt;&gt;QueueBarCheckBox.Type" xml:space="preserve">
+    <value>Contra.ContraCheckBox, Contra_Launcher, Version=2.0.0.8, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;QueueBarCheckBox.Parent" xml:space="preserve">
+    <value>InterfacePage</value>
+  </data>
+  <data name="&gt;&gt;QueueBarCheckBox.ZOrder" xml:space="preserve">
+    <value>4</value>
+  </data>
+  <data name="SidePowersCheckBox.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="SidePowersCheckBox.Location" type="System.Drawing.Point, System.Drawing">
+    <value>48, 92</value>
+  </data>
+  <data name="SidePowersCheckBox.Size" type="System.Drawing.Size, System.Drawing">
+    <value>81, 17</value>
+  </data>
+  <data name="SidePowersCheckBox.TabIndex" type="System.Int32, mscorlib">
+    <value>5</value>
+  </data>
+  <data name="SidePowersCheckBox.Text" xml:space="preserve">
+    <value>Side powers</value>
+  </data>
+  <data name="&gt;&gt;SidePowersCheckBox.Name" xml:space="preserve">
+    <value>SidePowersCheckBox</value>
+  </data>
+  <data name="&gt;&gt;SidePowersCheckBox.Type" xml:space="preserve">
+    <value>Contra.ContraCheckBox, Contra_Launcher, Version=2.0.0.8, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;SidePowersCheckBox.Parent" xml:space="preserve">
+    <value>InterfacePage</value>
+  </data>
+  <data name="&gt;&gt;SidePowersCheckBox.ZOrder" xml:space="preserve">
+    <value>5</value>
+  </data>
+  <data name="SoundHeaderLabel.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="SoundHeaderLabel.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 9pt, style=Bold</value>
+  </data>
+  <data name="SoundHeaderLabel.Location" type="System.Drawing.Point, System.Drawing">
+    <value>46, 128</value>
+  </data>
+  <data name="SoundHeaderLabel.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 15</value>
+  </data>
+  <data name="SoundHeaderLabel.TabIndex" type="System.Int32, mscorlib">
+    <value>6</value>
+  </data>
+  <data name="SoundHeaderLabel.Text" xml:space="preserve">
+    <value>Sound</value>
+  </data>
+  <data name="&gt;&gt;SoundHeaderLabel.Name" xml:space="preserve">
+    <value>SoundHeaderLabel</value>
+  </data>
+  <data name="&gt;&gt;SoundHeaderLabel.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;SoundHeaderLabel.Parent" xml:space="preserve">
+    <value>InterfacePage</value>
+  </data>
+  <data name="&gt;&gt;SoundHeaderLabel.ZOrder" xml:space="preserve">
+    <value>6</value>
+  </data>
+  <data name="PlayAudioInBackgroundCheckBox.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="PlayAudioInBackgroundCheckBox.Location" type="System.Drawing.Point, System.Drawing">
+    <value>48, 148</value>
+  </data>
+  <data name="PlayAudioInBackgroundCheckBox.Size" type="System.Drawing.Size, System.Drawing">
+    <value>180, 17</value>
+  </data>
+  <data name="PlayAudioInBackgroundCheckBox.TabIndex" type="System.Int32, mscorlib">
+    <value>7</value>
+  </data>
+  <data name="PlayAudioInBackgroundCheckBox.Text" xml:space="preserve">
+    <value>Keep sound on in the background</value>
+  </data>
+  <data name="&gt;&gt;PlayAudioInBackgroundCheckBox.Name" xml:space="preserve">
+    <value>PlayAudioInBackgroundCheckBox</value>
+  </data>
+  <data name="&gt;&gt;PlayAudioInBackgroundCheckBox.Type" xml:space="preserve">
+    <value>Contra.ContraCheckBox, Contra_Launcher, Version=2.0.0.8, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;PlayAudioInBackgroundCheckBox.Parent" xml:space="preserve">
+    <value>InterfacePage</value>
+  </data>
+  <data name="&gt;&gt;PlayAudioInBackgroundCheckBox.ZOrder" xml:space="preserve">
+    <value>7</value>
+  </data>
+  <data name="VoiceHeaderLabel.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="VoiceHeaderLabel.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 9pt, style=Bold</value>
+  </data>
+  <data name="VoiceHeaderLabel.Location" type="System.Drawing.Point, System.Drawing">
+    <value>430, 8</value>
+  </data>
+  <data name="VoiceHeaderLabel.Size" type="System.Drawing.Size, System.Drawing">
+    <value>65, 15</value>
+  </data>
+  <data name="VoiceHeaderLabel.TabIndex" type="System.Int32, mscorlib">
+    <value>8</value>
+  </data>
+  <data name="VoiceHeaderLabel.Text" xml:space="preserve">
+    <value>Voice chat</value>
+  </data>
+  <data name="&gt;&gt;VoiceHeaderLabel.Name" xml:space="preserve">
+    <value>VoiceHeaderLabel</value>
+  </data>
+  <data name="&gt;&gt;VoiceHeaderLabel.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;VoiceHeaderLabel.Parent" xml:space="preserve">
+    <value>InterfacePage</value>
+  </data>
+  <data name="&gt;&gt;VoiceHeaderLabel.ZOrder" xml:space="preserve">
+    <value>8</value>
+  </data>
+  <data name="VoiceChatCheckBox.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="VoiceChatCheckBox.Location" type="System.Drawing.Point, System.Drawing">
+    <value>432, 28</value>
+  </data>
+  <data name="VoiceChatCheckBox.Size" type="System.Drawing.Size, System.Drawing">
+    <value>109, 17</value>
+  </data>
+  <data name="VoiceChatCheckBox.TabIndex" type="System.Int32, mscorlib">
+    <value>9</value>
+  </data>
+  <data name="VoiceChatCheckBox.Text" xml:space="preserve">
+    <value>Enable voice chat</value>
+  </data>
+  <data name="&gt;&gt;VoiceChatCheckBox.Name" xml:space="preserve">
+    <value>VoiceChatCheckBox</value>
+  </data>
+  <data name="&gt;&gt;VoiceChatCheckBox.Type" xml:space="preserve">
+    <value>Contra.ContraCheckBox, Contra_Launcher, Version=2.0.0.8, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;VoiceChatCheckBox.Parent" xml:space="preserve">
+    <value>InterfacePage</value>
+  </data>
+  <data name="&gt;&gt;VoiceChatCheckBox.ZOrder" xml:space="preserve">
+    <value>9</value>
+  </data>
+  <data name="VoiceOpenMicCheckBox.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="VoiceOpenMicCheckBox.Location" type="System.Drawing.Point, System.Drawing">
+    <value>448, 48</value>
+  </data>
+  <data name="VoiceOpenMicCheckBox.Size" type="System.Drawing.Size, System.Drawing">
+    <value>99, 17</value>
+  </data>
+  <data name="VoiceOpenMicCheckBox.TabIndex" type="System.Int32, mscorlib">
+    <value>10</value>
+  </data>
+  <data name="VoiceOpenMicCheckBox.Text" xml:space="preserve">
+    <value>Voice activated</value>
+  </data>
+  <data name="&gt;&gt;VoiceOpenMicCheckBox.Name" xml:space="preserve">
+    <value>VoiceOpenMicCheckBox</value>
+  </data>
+  <data name="&gt;&gt;VoiceOpenMicCheckBox.Type" xml:space="preserve">
+    <value>Contra.ContraCheckBox, Contra_Launcher, Version=2.0.0.8, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;VoiceOpenMicCheckBox.Parent" xml:space="preserve">
+    <value>InterfacePage</value>
+  </data>
+  <data name="&gt;&gt;VoiceOpenMicCheckBox.ZOrder" xml:space="preserve">
+    <value>10</value>
+  </data>
+  <data name="VoiceTalkAllCheckBox.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="VoiceTalkAllCheckBox.Location" type="System.Drawing.Point, System.Drawing">
+    <value>448, 68</value>
+  </data>
+  <data name="VoiceTalkAllCheckBox.Size" type="System.Drawing.Size, System.Drawing">
+    <value>158, 17</value>
+  </data>
+  <data name="VoiceTalkAllCheckBox.TabIndex" type="System.Int32, mscorlib">
+    <value>11</value>
+  </data>
+  <data name="VoiceTalkAllCheckBox.Text" xml:space="preserve">
+    <value>Talk to everyone in a match</value>
+  </data>
+  <data name="&gt;&gt;VoiceTalkAllCheckBox.Name" xml:space="preserve">
+    <value>VoiceTalkAllCheckBox</value>
+  </data>
+  <data name="&gt;&gt;VoiceTalkAllCheckBox.Type" xml:space="preserve">
+    <value>Contra.ContraCheckBox, Contra_Launcher, Version=2.0.0.8, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;VoiceTalkAllCheckBox.Parent" xml:space="preserve">
+    <value>InterfacePage</value>
+  </data>
+  <data name="&gt;&gt;VoiceTalkAllCheckBox.ZOrder" xml:space="preserve">
+    <value>11</value>
+  </data>
+  <data name="VoiceMicBoostCheckBox.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="VoiceMicBoostCheckBox.Location" type="System.Drawing.Point, System.Drawing">
+    <value>448, 88</value>
+  </data>
+  <data name="VoiceMicBoostCheckBox.Size" type="System.Drawing.Size, System.Drawing">
+    <value>136, 17</value>
+  </data>
+  <data name="VoiceMicBoostCheckBox.TabIndex" type="System.Int32, mscorlib">
+    <value>12</value>
+  </data>
+  <data name="VoiceMicBoostCheckBox.Text" xml:space="preserve">
+    <value>Boost microphone gain</value>
+  </data>
+  <data name="&gt;&gt;VoiceMicBoostCheckBox.Name" xml:space="preserve">
+    <value>VoiceMicBoostCheckBox</value>
+  </data>
+  <data name="&gt;&gt;VoiceMicBoostCheckBox.Type" xml:space="preserve">
+    <value>Contra.ContraCheckBox, Contra_Launcher, Version=2.0.0.8, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;VoiceMicBoostCheckBox.Parent" xml:space="preserve">
+    <value>InterfacePage</value>
+  </data>
+  <data name="&gt;&gt;VoiceMicBoostCheckBox.ZOrder" xml:space="preserve">
+    <value>12</value>
+  </data>
+  <data name="VoiceIndicatorLabel.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="VoiceIndicatorLabel.Location" type="System.Drawing.Point, System.Drawing">
+    <value>448, 112</value>
+  </data>
+  <data name="VoiceIndicatorLabel.Size" type="System.Drawing.Size, System.Drawing">
+    <value>94, 13</value>
+  </data>
+  <data name="VoiceIndicatorLabel.TabIndex" type="System.Int32, mscorlib">
+    <value>13</value>
+  </data>
+  <data name="VoiceIndicatorLabel.Text" xml:space="preserve">
+    <value>Speaker indicator:</value>
+  </data>
+  <data name="&gt;&gt;VoiceIndicatorLabel.Name" xml:space="preserve">
+    <value>VoiceIndicatorLabel</value>
+  </data>
+  <data name="&gt;&gt;VoiceIndicatorLabel.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;VoiceIndicatorLabel.Parent" xml:space="preserve">
+    <value>InterfacePage</value>
+  </data>
+  <data name="&gt;&gt;VoiceIndicatorLabel.ZOrder" xml:space="preserve">
+    <value>13</value>
+  </data>
+  <data name="VoiceIndicatorComboBox.Location" type="System.Drawing.Point, System.Drawing">
+    <value>608, 108</value>
+  </data>
+  <data name="VoiceIndicatorComboBox.Size" type="System.Drawing.Size, System.Drawing">
+    <value>134, 21</value>
+  </data>
+  <data name="VoiceIndicatorComboBox.TabIndex" type="System.Int32, mscorlib">
+    <value>14</value>
+  </data>
+  <data name="&gt;&gt;VoiceIndicatorComboBox.Name" xml:space="preserve">
+    <value>VoiceIndicatorComboBox</value>
+  </data>
+  <data name="&gt;&gt;VoiceIndicatorComboBox.Type" xml:space="preserve">
+    <value>Contra.ContraComboBox, Contra_Launcher, Version=2.0.0.8, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;VoiceIndicatorComboBox.Parent" xml:space="preserve">
+    <value>InterfacePage</value>
+  </data>
+  <data name="&gt;&gt;VoiceIndicatorComboBox.ZOrder" xml:space="preserve">
+    <value>14</value>
+  </data>
+  <data name="VoiceChatVolumeLabel.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="VoiceChatVolumeLabel.Location" type="System.Drawing.Point, System.Drawing">
+    <value>448, 136</value>
+  </data>
+  <data name="VoiceChatVolumeLabel.Size" type="System.Drawing.Size, System.Drawing">
+    <value>99, 13</value>
+  </data>
+  <data name="VoiceChatVolumeLabel.TabIndex" type="System.Int32, mscorlib">
+    <value>15</value>
+  </data>
+  <data name="VoiceChatVolumeLabel.Text" xml:space="preserve">
+    <value>Receive volume %:</value>
+  </data>
+  <data name="&gt;&gt;VoiceChatVolumeLabel.Name" xml:space="preserve">
+    <value>VoiceChatVolumeLabel</value>
+  </data>
+  <data name="&gt;&gt;VoiceChatVolumeLabel.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;VoiceChatVolumeLabel.Parent" xml:space="preserve">
+    <value>InterfacePage</value>
+  </data>
+  <data name="&gt;&gt;VoiceChatVolumeLabel.ZOrder" xml:space="preserve">
+    <value>15</value>
+  </data>
+  <data name="VoiceChatVolumeUpDown.Location" type="System.Drawing.Point, System.Drawing">
+    <value>608, 132</value>
+  </data>
+  <data name="VoiceChatVolumeUpDown.Size" type="System.Drawing.Size, System.Drawing">
+    <value>60, 20</value>
+  </data>
+  <data name="VoiceChatVolumeUpDown.TabIndex" type="System.Int32, mscorlib">
+    <value>16</value>
+  </data>
+  <data name="&gt;&gt;VoiceChatVolumeUpDown.Name" xml:space="preserve">
+    <value>VoiceChatVolumeUpDown</value>
+  </data>
+  <data name="&gt;&gt;VoiceChatVolumeUpDown.Type" xml:space="preserve">
+    <value>Contra.ContraNumericUpDown, Contra_Launcher, Version=2.0.0.8, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;VoiceChatVolumeUpDown.Parent" xml:space="preserve">
+    <value>InterfacePage</value>
+  </data>
+  <data name="&gt;&gt;VoiceChatVolumeUpDown.ZOrder" xml:space="preserve">
+    <value>16</value>
+  </data>
+  <data name="VoiceChatMicGainLabel.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="VoiceChatMicGainLabel.Location" type="System.Drawing.Point, System.Drawing">
+    <value>448, 160</value>
+  </data>
+  <data name="VoiceChatMicGainLabel.Size" type="System.Drawing.Size, System.Drawing">
+    <value>101, 13</value>
+  </data>
+  <data name="VoiceChatMicGainLabel.TabIndex" type="System.Int32, mscorlib">
+    <value>17</value>
+  </data>
+  <data name="VoiceChatMicGainLabel.Text" xml:space="preserve">
+    <value>Transmit volume %:</value>
+  </data>
+  <data name="&gt;&gt;VoiceChatMicGainLabel.Name" xml:space="preserve">
+    <value>VoiceChatMicGainLabel</value>
+  </data>
+  <data name="&gt;&gt;VoiceChatMicGainLabel.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;VoiceChatMicGainLabel.Parent" xml:space="preserve">
+    <value>InterfacePage</value>
+  </data>
+  <data name="&gt;&gt;VoiceChatMicGainLabel.ZOrder" xml:space="preserve">
+    <value>17</value>
+  </data>
+  <data name="VoiceChatMicGainUpDown.Location" type="System.Drawing.Point, System.Drawing">
+    <value>608, 156</value>
+  </data>
+  <data name="VoiceChatMicGainUpDown.Size" type="System.Drawing.Size, System.Drawing">
+    <value>60, 20</value>
+  </data>
+  <data name="VoiceChatMicGainUpDown.TabIndex" type="System.Int32, mscorlib">
+    <value>18</value>
+  </data>
+  <data name="&gt;&gt;VoiceChatMicGainUpDown.Name" xml:space="preserve">
+    <value>VoiceChatMicGainUpDown</value>
+  </data>
+  <data name="&gt;&gt;VoiceChatMicGainUpDown.Type" xml:space="preserve">
+    <value>Contra.ContraNumericUpDown, Contra_Launcher, Version=2.0.0.8, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;VoiceChatMicGainUpDown.Parent" xml:space="preserve">
+    <value>InterfacePage</value>
+  </data>
+  <data name="&gt;&gt;VoiceChatMicGainUpDown.ZOrder" xml:space="preserve">
+    <value>18</value>
   </data>
 </root>
