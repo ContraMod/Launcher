@@ -64,13 +64,6 @@ namespace Contra
                 "Промените ще влязат в сила след рестартиране на играта.",
                 "Änderungen werden nach dem Neustart des Spiels wirksam."),
 
-            ["W_BlackScreen"] = lang => ChooseByLanguage(lang,
-                "Heat Effects are known to cause black screen in the game on certain systems. If you get this problem, turn this setting off.",
-                "Известно, что тепловые эффекты вызывают черный экран в игре на некоторых системах. Если у вас возникла эта проблема, отключите этот параметр.",
-                "Відомо, що теплові ефекти викликають чорний екран у грі на певних системах. Якщо у вас виникла ця проблема, вимкніть це налаштування.",
-                "Известно е, че топлинните ефекти причиняват черен екран в играта на определени системи. Ако имате този проблем, изключете тази настройка.",
-                "Es ist bekannt, dass Hitzeeffekte auf bestimmten Systemen einen schwarzen Bildschirm im Spiel verursachen. Wenn dieses Problem auftritt, schalten Sie diese Einstellung aus."),
-
             ["W_WBCouldNotUnloadMod"] = lang => ChooseByLanguage(lang,
                 "Mod files could not be unloaded since they are currently in use by World Builder. If you want to unload mod files, close World Builder and run the launcher again. Closing the launcher anyway.",
                 "Файлы мода не могут быть выгружены, так как они в настоящее время используются World Builder. Если вы хотите выгрузить файлы мода, закройте World Builder и снова запустите лаунчер. Закрытие лаунчера в любом случае.",

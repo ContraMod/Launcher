@@ -57,9 +57,6 @@ namespace Contra
             public int dmPanningHeight;
         }
 
-        // Bool that helps check if heat effects checkbox has been checked by the user and not automatically
-        bool heatEffectsCheckBoxIsClicked = false;
-
         public OptionsForm()
         {
             InitializeComponent();
@@ -227,12 +224,10 @@ namespace Contra
                     if (s.ToLower().Contains("heateffects = no"))
                     {
                         HeatEffectsCheckBox.Checked = false;
-                        heatEffectsCheckBoxIsClicked = false;
                     }
                     else if (s.ToLower().Contains("heateffects = yes"))
                     {
                         HeatEffectsCheckBox.Checked = true;
-                        heatEffectsCheckBoxIsClicked = false; // Yes, false
                     }
                 }
 
@@ -377,19 +372,6 @@ namespace Contra
             }
         }
 
-        private void HeatEffectsCheckBox_CheckedChanged(object sender, EventArgs e)
-        {
-            if (!HeatEffectsCheckBox.Checked)
-                heatEffectsCheckBoxIsClicked = false;
-            else
-                heatEffectsCheckBoxIsClicked = true;
-        }
-        private void HeatEffectsCheckBox_Click(object sender, EventArgs e)
-        {
-            if (heatEffectsCheckBoxIsClicked == true)
-                Messages.GenerateMessageBox("W_BlackScreen", Globals.currentLanguage);
-        }
-
         private void AcceptBtn_MouseDown(object sender, MouseEventArgs e)
         {
             AcceptBtn.BackgroundImage = Properties.Resources._button_big_down;
@@ -448,13 +430,11 @@ namespace Contra
 
                 if (!HeatEffectsCheckBox.Checked)
                 {
-                    heatEffectsCheckBoxIsClicked = false;
                     Properties.Settings.Default.HeatEffects = false;
                     EnableDisableSettings("HeatEffects", "Yes");
                 }
                 else
                 {
-                    heatEffectsCheckBoxIsClicked = true;
                     Properties.Settings.Default.HeatEffects = true;
                     EnableDisableSettings("HeatEffects", "No");
                 }

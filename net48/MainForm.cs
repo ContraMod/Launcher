@@ -2018,7 +2018,7 @@ namespace Contra
                         Environment.NewLine +
                         "ExtraAnimations = Yes" +
                         Environment.NewLine +
-                        "HeatEffects = No" +
+                        "HeatEffects = Yes" +
                         Environment.NewLine +
                         "ShowSoftWaterEdge = Yes" +
                         Environment.NewLine +
@@ -2274,17 +2274,6 @@ namespace Contra
                 {
                     Messages.GenerateMessageBox("I_WelcomeMessage", Globals.currentLanguage);
                 }
-
-                try
-                {
-                    // Switch Heat Effects off by default to prevent black screen issue of some users.
-                    File.WriteAllText(Globals.myDocPath + "Options.ini",
-                        Regex.Replace(File.ReadAllText(Globals.myDocPath + "Options.ini"),
-                        "\r?\nHeatEffects = Yes",
-                        "\r\nHeatEffects = No",
-                        RegexOptions.IgnoreCase));
-                }
-                catch { }
 
                 // Get CPU specs to determine default graphical settings
                 //ObjectQuery wql = new ObjectQuery("SELECT * FROM Win32_Processor");

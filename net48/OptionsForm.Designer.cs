@@ -1118,8 +1118,6 @@
             this.HeatEffectsCheckBox.ForeColor = System.Drawing.Color.White;
             this.HeatEffectsCheckBox.Name = "HeatEffectsCheckBox";
             this.HeatEffectsCheckBox.UseVisualStyleBackColor = false;
-            this.HeatEffectsCheckBox.CheckedChanged += new System.EventHandler(this.HeatEffectsCheckBox_CheckedChanged);
-            this.HeatEffectsCheckBox.Click += new System.EventHandler(this.HeatEffectsCheckBox_Click);
             this.HeatEffectsCheckBox.MouseLeave += new System.EventHandler(this.Option_MouseLeave);
             this.HeatEffectsCheckBox.MouseHover += new System.EventHandler(this.HeatEffectsCheckBox_MouseHover);
             // 
