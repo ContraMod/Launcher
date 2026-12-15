@@ -26,7 +26,7 @@ namespace Contra.DevSync
         private Dictionary<Control, bool> locked;
         private CancellationTokenSource cancellation;
         private UpdateProgress latest;
-        private bool ready, resumed, closeWhenIdle;
+        private bool ready, closeWhenIdle;
 
         public DevUpdater(Form form, CheckBox toggle, string game)
         {
@@ -168,7 +168,7 @@ namespace Contra.DevSync
             ready = false;
             panel.ShowBuild(null);
             UpdateOutcome outcome = null;
-            if (!await WorkAsync("Update failed", (report, token) => outcome = Update(fresh, report, token))) return;
+            if (!await WorkAsync("Update failed", (report, token) => outcome = FolderSync.Run(game, DevSettings.Load(game), report, token, fresh: fresh))) return;
             UpdateLog.Write(game, "OK build=" + outcome.BuildId + "; changed=" + outcome.Changed + "; fresh=" + fresh + "; updated=" + outcome.UpdatedCount + "; removed=" + outcome.RemovedCount);
             panel.ShowBuild(outcome.BuildId);
 
@@ -185,17 +185,6 @@ namespace Contra.DevSync
             panel.ActionButton.Text = "Check updates";
             UnlockControls();
             settled.TrySetResult(true);
-        }
-
-        private UpdateOutcome Update(bool fresh, Action<UpdateProgress> report, CancellationToken token)
-        {
-            if (!resumed)
-            {
-                resumed = true;
-                string build = LauncherSwap.TryResume(game);
-                if (build != null) return new UpdateOutcome { BuildId = build };
-            }
-            return FolderSync.Run(game, DevSettings.Load(game), report, token, fresh: fresh);
         }
 
         /// <summary>Does work on the game files in the background. Returns whether it succeeded; if not, the panel says why.</summary>

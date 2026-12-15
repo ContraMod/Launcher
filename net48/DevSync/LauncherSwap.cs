@@ -2,7 +2,6 @@ using Contra.DevSync;
 using System;
 using System.Diagnostics;
 using System.IO;
-using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Threading;
@@ -19,7 +18,7 @@ namespace Contra.DevSync
     public static class LauncherSwap
     {
         public const string ExeName = "Contra_Launcher.exe";
-        public const string ApplyArgument = "--contra-apply", ResumeArgument = "--contra-resume";
+        public const string ApplyArgument = "--contra-apply";
 
         /// <summary>Carried by every launcher with this updater, see <see cref="HasUpdater"/>. Must not change.</summary>
         public const string Marker = "ContraLauncher.DevUpdater";
@@ -78,15 +77,13 @@ namespace Contra.DevSync
                 game = plan.Game;
                 WaitForExit(int.Parse(args[3]), long.Parse(args[4]));
 
-                string ticket = Guid.NewGuid().ToString("N");
                 using (FolderSync.Lock(game))
                 {
                     FileTransaction.Recover(game);
                     FileTransaction.Commit(plan, CancellationToken.None, null, GameProcesses.EnsureStopped);
-                    File.Copy(Path.Combine(game, FileTransaction.StatePath), Ticket(game, ticket));
                 }
                 UpdateLog.Write(game, "OK launcher replaced; build=" + plan.BuildId + "; files=" + plan.Files.Count);
-                Process.Start(new ProcessStartInfo(Path.Combine(game, ExeName), ResumeArgument + " " + ticket) { WorkingDirectory = game, UseShellExecute = true });
+                Process.Start(new ProcessStartInfo(Path.Combine(game, ExeName)) { WorkingDirectory = game, UseShellExecute = true });
                 return 0;
             }
             catch (Exception ex)
@@ -107,28 +104,6 @@ namespace Contra.DevSync
             }
             catch (ArgumentException) { } // Already gone.
             catch (InvalidOperationException) { } // It left while we were looking.
-        }
-
-        private static string Ticket(string game, string id) { return Path.Combine(game, FileTransaction.AreaName, "resume-" + id + ".json"); }
-
-        /// <summary>
-        /// After such a restart, the build that was just installed, so that the whole source folder does
-        /// not have to be read a second time. Otherwise null.
-        /// </summary>
-        public static string TryResume(string game)
-        {
-            var args = Environment.GetCommandLineArgs();
-            int index = Array.IndexOf(args, ResumeArgument);
-            if (index < 0 || index + 1 >= args.Length || args[index + 1].Length != 32 || !args[index + 1].All(Uri.IsHexDigit)) return null;
-            string ticket = Ticket(game, args[index + 1]);
-            Paths.PlainFile(ticket);
-            if (!File.Exists(ticket)) return null;
-            bool recent = DateTime.UtcNow - File.GetLastWriteTimeUtc(ticket) < TimeSpan.FromMinutes(5);
-            var state = Json.Read<FullState>(ticket);
-            File.Delete(ticket);
-            if (!recent || !state.Matches(game, CancellationToken.None)) return null;
-            FolderSync.CleanUp(game);
-            return state.BuildId;
         }
     }
 }

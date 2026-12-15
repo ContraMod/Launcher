@@ -32,7 +32,7 @@ namespace Contra.DevSync.Tests
             GameProcesses.Others = () => new List<string>();
             string exe = Process.GetCurrentProcess().MainModule.FileName;
             if (args.Length > 0 && args[0] == LauncherSwap.ApplyArgument) return LauncherSwap.Apply(Environment.GetCommandLineArgs());
-            if (Path.GetFileName(exe) == LauncherSwap.ExeName) return ActAsLauncher(args);
+            if (Path.GetFileName(exe) == LauncherSwap.ExeName) return ActAsLauncher();
 
             root = Path.Combine(Path.GetTempPath(), "DevSyncTests-" + Guid.NewGuid().ToString("N").Substring(0, 8));
             try
@@ -355,6 +355,23 @@ namespace Contra.DevSync.Tests
                 File.WriteAllText(Path.Combine(game, FileTransaction.AreaName, "source-files.json"), "[{");
                 Check(!Watch(out read, out copied).Changed && read > 0 && !Watch(out read, out copied).Changed && read == 0);
             });
+            Test("A list that cannot be saved does not stop the update", () =>
+            {
+                Put(source, @"Data\test.dat", "Data while locked");
+                using (new FileStream(Path.Combine(game, FileTransaction.AreaName, "source-files.json"), FileMode.Open, FileAccess.Read, FileShare.Read))
+                    Check(Run().UpdatedCount == 1 && Packed(@"Data\test.dat") == "Data while locked");
+                Check(!Run().Changed);
+            });
+            Test("After a file differs from the list, a retry reads it again", () =>
+            {
+                string art = Path.Combine(source, @"Art\test.dat");
+                DateTime time = File.GetLastWriteTimeUtc(art);
+                File.WriteAllText(art, "Art-vX");
+                File.SetLastWriteTimeUtc(art, time);
+                File.WriteAllText(Archive, "damaged");
+                Throws<UpdateException>(() => Run());
+                Check(Run().Changed && Packed(@"Art\test.dat") == "Art-vX");
+            });
         }
 
         private static void Programs(Func<List<string>> others)
@@ -385,7 +402,7 @@ namespace Contra.DevSync.Tests
             {
                 Put(source, LauncherSwap.ExeName, "old stock launcher");
                 var outcome = Run();
-                Check(outcome.Changed && outcome.PendingPlan == null && Get(LauncherSwap.ExeName) == "installed launcher" && !Run().Changed);
+                Check(outcome.Changed && outcome.UpdatedCount == 8 && outcome.PendingPlan == null && Get(LauncherSwap.ExeName) == "installed launcher" && !Run().Changed);
             });
             Test("Neither is one the older add-on patched", () =>
             {
@@ -428,16 +445,15 @@ namespace Contra.DevSync.Tests
         private static Control Find(Form form, string name) { return form.Controls.Find(name, true).FirstOrDefault(); }
 
         /// <summary>A copy of this program named Contra_Launcher.exe: what the real one does, as far as the updater goes.</summary>
-        private static int ActAsLauncher(string[] args)
+        private static int ActAsLauncher()
         {
             string folder = LauncherSwap.GameFolder;
-            bool restarted = args.Contains(LauncherSwap.ResumeArgument);
-            Action<string> log = text => File.AppendAllText(Path.Combine(folder, "launcher.log"), text + "\n");
+            string logFile = Path.Combine(folder, "launcher.log");
+            bool restarted = File.Exists(logFile);
+            Action<string> log = text => File.AppendAllText(logFile, text + "\n");
             using (new System.Threading.Timer(state => { log("timeout"); Environment.Exit(9); }, null, 40000, Timeout.Infinite))
             using (var form = Window())
             {
-                // Without its source the restarted launcher can only get ready by way of the ticket.
-                if (restarted) Directory.Move(DevSettings.Load(folder).SourcePath, DevSettings.Load(folder).SourcePath + "-moved");
                 var updater = new DevUpdater(form, (CheckBox)Find(form, "DevCheckBox"), folder);
                 form.Shown += async (s, e) =>
                 {
@@ -464,7 +480,6 @@ namespace Contra.DevSync.Tests
                 using (var launcher = Process.Start(new ProcessStartInfo(installed) { UseShellExecute = false, WorkingDirectory = game })) Check(launcher.WaitForExit(40000));
                 Pump(() => File.Exists(log) && File.ReadAllText(log).Contains("ready"));
                 Check(File.ReadAllText(log) == "replacing\nrestarted ready\n" && Hash(installed) == newer && Get("Changelog.txt") == "log-v1");
-                Check(Directory.GetFiles(Path.Combine(game, FileTransaction.AreaName), "resume-*").Length == 0);
                 // The folder can only be deleted once the helper and the new launcher are gone.
                 Pump(() => { try { Directory.Delete(game, true); return true; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } });
             });

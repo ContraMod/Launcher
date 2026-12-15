@@ -202,7 +202,7 @@ namespace Contra.DevSync
         }
 
         /// <summary>For cleaning up: what is in use now is tried again next time.</summary>
-        private static void IfPossible(Action action)
+        internal static void IfPossible(Action action)
         {
             try { action(); }
             catch (IOException) { }

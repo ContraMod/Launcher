@@ -105,7 +105,11 @@ namespace Contra.DevSync
                 token.ThrowIfCancellationRequested();
                 bool launcher = file.Name.Equals(LauncherSwap.ExeName, StringComparison.OrdinalIgnoreCase);
                 // A launcher from before this updater was built in would leave the player with no updates at all.
-                if (launcher && !LauncherSwap.HasUpdater(file.FullPath)) continue;
+                if (launcher && !LauncherSwap.HasUpdater(file.FullPath))
+                {
+                    if (file.FullPath.StartsWith(plan.Stage, StringComparison.OrdinalIgnoreCase)) plan.UpdatedCount--;
+                    continue;
+                }
                 Install(plan, prior, state, InstalledName(plan.Game, file.Name), @"files\" + file.Name, file.Hash, token);
                 if (launcher && plan.Files.Any(f => f.Target.Equals(file.Name, StringComparison.OrdinalIgnoreCase))) plan.RestartRequired = true;
             }

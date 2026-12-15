@@ -68,17 +68,18 @@ namespace Contra.DevSync
                 Action assertUnchanged = () => watch.AssertUnchanged(files);
                 if (token.WaitHandle.WaitOne(settings.QuietMilliseconds)) token.ThrowIfCancellationRequested();
                 assertUnchanged();
-                string known = Path.Combine(game, FileTransaction.AreaName, "source-files.json");
+                string known = KnownFiles(game);
                 if (!fresh) RecallHashes(known, files);
                 var unread = files.Where(f => f.Hash == null).ToList();
                 var reader = new Reader("Checking local update", "Reading new and changed files in the synced folder.", unread, report, token);
                 foreach (var file in unread) file.Hash = reader.Read(file, null);
                 assertUnchanged();
                 if (unread.Count > 0)
-                {
-                    File.Delete(known);
-                    Json.Write(known, files);
-                }
+                    FileTransaction.IfPossible(() =>
+                    {
+                        File.Delete(known);
+                        Json.Write(known, files);
+                    });
 
                 string fingerprint = Fingerprint(files), buildId = fingerprint.Substring(0, 12).ToUpperInvariant();
                 report.Stage("Verifying installed files...");
@@ -107,6 +108,8 @@ namespace Contra.DevSync
                 });
             }
         }
+
+        private static string KnownFiles(string game) { return Path.Combine(game, FileTransaction.AreaName, "source-files.json"); }
 
         /// <summary>
         /// Fills in the hashes of files that have the size and time they had when they were last read. The
@@ -239,7 +242,12 @@ namespace Contra.DevSync
                 Directory.CreateDirectory(Path.GetDirectoryName(destination));
                 using (var output = new FileStream(destination, FileMode.CreateNew, FileAccess.Write, FileShare.None))
                 {
-                    if (reader.Read(file, output) != file.Hash) throw new UpdateException("Update files changed during preparation. Please retry.");
+                    if (reader.Read(file, output) != file.Hash)
+                    {
+                        // The remembered hash may be the wrong one, and a retry would stop here again.
+                        FileTransaction.IfPossible(() => File.Delete(KnownFiles(plan.Game)));
+                        throw new UpdateException("Update files changed during preparation. Please retry.");
+                    }
                     output.Flush(true);
                 }
                 staged.Add(new AssetFile { Name = file.Name, FullPath = destination, Size = file.Size, Hash = file.Hash });
