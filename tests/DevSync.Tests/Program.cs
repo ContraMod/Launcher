@@ -38,6 +38,7 @@ namespace Contra.DevSync.Tests
             try
             {
                 Updating();
+                Comparing();
                 Programs(others);
                 Launchers();
                 // A netcoreapp3.1 exe can only be copied like the launcher once it is published as a single file.
@@ -47,8 +48,8 @@ namespace Contra.DevSync.Tests
                 TurningOff();
                 Transactions();
                 SettingsAndState();
-                Interface();
                 GameOptions();
+                Interface();
                 Console.WriteLine("PASS TOTAL: " + passed);
                 return 0;
             }
@@ -269,6 +270,90 @@ namespace Contra.DevSync.Tests
                 small.MaximumSourceBytes = 1;
                 Throws<UpdateException>(() => Run(small));
                 Check(!Run().Changed);
+            });
+        }
+
+        /// <summary>Runs an update and notes how many bytes the stages that read the source went through.</summary>
+        private static UpdateOutcome Watch(out long read, out long copied, bool fresh = false)
+        {
+            var bytes = new Dictionary<string, long> { { "Checking local update", 0 }, { "Preparing update", 0 } };
+            var outcome = FolderSync.Run(game, Settings(), p => { if (p.IsTransfer) bytes[p.Stage] = p.Completed; }, None, fresh: fresh);
+            read = bytes["Checking local update"];
+            copied = bytes["Preparing update"];
+            return outcome;
+        }
+
+        private static string Packed(string name)
+        {
+            var entry = BigArchive.Read(Archive).SingleOrDefault(e => e.Name == name);
+            return entry == null ? null : Encoding.ASCII.GetString(File.ReadAllBytes(Archive), (int)entry.Offset, (int)entry.Size);
+        }
+
+        private static void Comparing()
+        {
+            long read, copied;
+            Start("comparing");
+            Put(source, @"Data\second.dat", "second-v1");
+            Run();
+            Test("Only a changed file is read and copied, the rest stays in the archive", () =>
+            {
+                Put(source, @"Data\test.dat", "Data, now longer");
+                var outcome = Watch(out read, out copied);
+                Check(read == 16 && copied == 16 && outcome.UpdatedCount == 1 && outcome.RemovedCount == 0);
+                Check(Packed(@"Data\test.dat") == "Data, now longer" && Packed(@"Data\second.dat") == "second-v1" && Packed(@"Art\test.dat") == "Art-v1");
+            });
+            Test("Files dropped from the source leave the archive and the game folder", () =>
+            {
+                File.Delete(Path.Combine(source, @"Data\second.dat"));
+                File.Delete(Path.Combine(source, "Changelog.txt"));
+                var outcome = Watch(out read, out copied);
+                Check(read == 0 && copied == 0 && outcome.UpdatedCount == 0 && outcome.RemovedCount == 2);
+                Check(Packed(@"Data\second.dat") == null && Packed(@"Data\test.dat") == "Data, now longer" && !Exists("Changelog.txt"));
+            });
+            Test("A change beside the archive leaves the archive alone", () =>
+            {
+                DateTime time = File.GetLastWriteTimeUtc(Archive);
+                Put(source, "generalszh.exe", "engine-v2");
+                var outcome = Watch(out read, out copied);
+                Check(copied == 9 && outcome.UpdatedCount == 1 && Get("generalszh.exe") == "engine-v2" && File.GetLastWriteTimeUtc(Archive) == time && !Run().Changed);
+            });
+            Test("Updating step by step gives the same archive as installing at once", () =>
+            {
+                string first = game, build = Run().BuildId;
+                game = first + "-second";
+                Directory.CreateDirectory(game);
+                Check(Run().BuildId == build && Hash(Path.Combine(first, Path.GetFileName(Archive))) == Hash(Archive));
+                game = first;
+            });
+            Test("Of a damaged archive only the damaged file is replaced", () =>
+            {
+                string expected = Hash(Archive);
+                uint offset = BigArchive.Read(Archive)[0].Offset;
+                using (var file = new FileStream(Archive, FileMode.Open)) { file.Position = offset; file.WriteByte(0); }
+                Check(Watch(out read, out copied).UpdatedCount == 1 && read == 0 && copied == 6 && Hash(Archive) == expected);
+            });
+            Test("An archive of a kind the game does not open is built again", () =>
+            {
+                string expected = Hash(Archive);
+                using (var file = new FileStream(Archive, FileMode.Open)) { file.Position = 3; file.WriteByte((byte)'4'); }
+                Check(Run().Changed && Hash(Archive) == expected);
+            });
+            Test("An archive larger than the game can read is refused", () =>
+                Throws<UpdateException>(() => BigArchive.Build(new[] { new AssetFile { Name = "large", Size = int.MaxValue } }, Path.Combine(root, "large.big"), progress => { }, None)));
+            Test("Fresh reads and copies everything, also what looks unchanged", () =>
+            {
+                long all = Directory.GetFiles(source, "*", SearchOption.AllDirectories).Where(f => !f.Contains("__ContraUpdater") && !f.EndsWith("desktop.ini")).Sum(f => new FileInfo(f).Length);
+                string art = Path.Combine(source, @"Art\test.dat");
+                DateTime time = File.GetLastWriteTimeUtc(art);
+                File.WriteAllText(art, "Art-v9");
+                File.SetLastWriteTimeUtc(art, time);
+                Check(!Run().Changed && Packed(@"Art\test.dat") == "Art-v1");
+                Check(Watch(out read, out copied, true).Changed && read == all && copied == all && Packed(@"Art\test.dat") == "Art-v9" && !Run().Changed);
+            });
+            Test("Without the list of known files they are all read again", () =>
+            {
+                File.WriteAllText(Path.Combine(game, FileTransaction.AreaName, "source-files.json"), "[{");
+                Check(!Watch(out read, out copied).Changed && read > 0 && !Watch(out read, out copied).Changed && read == 0);
             });
         }
 
@@ -605,6 +690,25 @@ namespace Contra.DevSync.Tests
             });
         }
 
+        private static void GameOptions()
+        {
+            Test("Changing game options leaves the rest of Options.ini as it was", () =>
+            {
+                foreach (string end in new[] { "\r\n", "\n" })
+                {
+                    // Keys inside other keys, a key that is there twice, other spacing and no line break at the end.
+                    string before = string.Join(end, "Bloom = yes", "BloomStrength = 0.50", "  VSync=yes", "Windowed = no", "VSync = no", "bloom = no", "", "Resolution = 1920 1080");
+                    string after = GameOptionsIni.SetBool(before, "Bloom", false);
+                    after = GameOptionsIni.SetBool(after, "VSync", true);
+                    after = GameOptionsIni.SetValue(after, "GridHotkeyLayout", "$0$1");
+                    after = GameOptionsIni.SetInt(after, "VoiceChatVolume", 80);
+                    Check(after == string.Join(end, "Bloom = no", "BloomStrength = 0.50", "VSync = yes", "Windowed = no", "VSync = yes", "bloom = no", "", "Resolution = 1920 1080", "GridHotkeyLayout = $0$1", "VoiceChatVolume = 80", ""));
+                    Check(GameOptionsIni.SetBool(after, "Bloom", false) == after);
+                    Check(GameOptionsIni.GetValue(before, "VSync", null) == "no" && !GameOptionsIni.GetFlag(after, "Bloom", true) && GameOptionsIni.GetInt(after, "VoiceChatVolume", 100) == 80 && GameOptionsIni.GetValue(after, "Strength", "none") == "none");
+                }
+            });
+        }
+
         private static void Pump(Func<bool> until)
         {
             var clock = Stopwatch.StartNew();
@@ -618,6 +722,10 @@ namespace Contra.DevSync.Tests
 
         private static void Interface()
         {
+            // As in the launcher, whose message loop always runs. DoEvents would drop the context each time, and
+            // a click after that would go on in another thread.
+            WindowsFormsSynchronizationContext.AutoInstall = false;
+            SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
             Start("interface");
             Func<Form, bool> plain = form => form.ClientSize == new Size(800, 600) && form.MaximumSize == new Size(800, 600) && Find(form, "ContraUpdatePanel") == null && Find(form, "versionLabel").Top == 555 && Find(form, "MOTD").Top == 578 && form.BackgroundImageLayout == ImageLayout.Center;
 
@@ -645,6 +753,22 @@ namespace Contra.DevSync.Tests
                     Check(!updater.CanLaunch && !toggle.Enabled);
                     Pump(() => started.IsCompleted);
                     Check(updater.CanLaunch && Find(form, "LaunchBtn").Enabled && !Find(form, "DonateBtn").Enabled && toggle.Enabled && File.Exists(Archive));
+                }
+            });
+            Test("The Fresh button installs everything again", () =>
+            {
+                using (var form = Window())
+                {
+                    var updater = new DevUpdater(form, (CheckBox)Find(form, "DevCheckBox"), game);
+                    form.Show();
+                    var fresh = Find(form, "ContraUpdatePanel").Controls.OfType<Button>().Single(b => b.Text == "Fresh");
+                    var started = updater.StartAsync();
+                    Check(!fresh.Enabled);
+                    Pump(() => started.IsCompleted);
+                    fresh.PerformClick();
+                    Check(!updater.CanLaunch && !fresh.Enabled && !Find(form, "LaunchBtn").Enabled);
+                    Pump(() => updater.CanLaunch);
+                    Check(fresh.Enabled && Find(form, "LaunchBtn").Enabled && Get(FileTransaction.AreaName + @"\update.log").Contains("changed=True; fresh=True; updated=8; removed=0"));
                 }
             });
             Test("The panel keeps its place when the language is switched", () =>
@@ -690,25 +814,6 @@ namespace Contra.DevSync.Tests
                 {
                     bool closed = false;
                     form.FormClosed += (s, e) => closed = true;
-        private static void GameOptions()
-        {
-            Test("Changing game options leaves the rest of Options.ini as it was", () =>
-            {
-                foreach (string end in new[] { "\r\n", "\n" })
-                {
-                    // Keys inside other keys, a key that is there twice, other spacing and no line break at the end.
-                    string before = string.Join(end, "Bloom = yes", "BloomStrength = 0.50", "  VSync=yes", "Windowed = no", "VSync = no", "bloom = no", "", "Resolution = 1920 1080");
-                    string after = GameOptionsIni.SetBool(before, "Bloom", false);
-                    after = GameOptionsIni.SetBool(after, "VSync", true);
-                    after = GameOptionsIni.SetValue(after, "GridHotkeyLayout", "$0$1");
-                    after = GameOptionsIni.SetInt(after, "VoiceChatVolume", 80);
-                    Check(after == string.Join(end, "Bloom = no", "BloomStrength = 0.50", "VSync = yes", "Windowed = no", "VSync = yes", "bloom = no", "", "Resolution = 1920 1080", "GridHotkeyLayout = $0$1", "VoiceChatVolume = 80", ""));
-                    Check(GameOptionsIni.SetBool(after, "Bloom", false) == after);
-                    Check(GameOptionsIni.GetValue(before, "VSync", null) == "no" && !GameOptionsIni.GetFlag(after, "Bloom", true) && GameOptionsIni.GetInt(after, "VoiceChatVolume", 100) == 80 && GameOptionsIni.GetValue(after, "Strength", "none") == "none");
-                }
-            });
-        }
-
                     var updater = new DevUpdater(form, (CheckBox)Find(form, "DevCheckBox"), game);
                     form.Show();
                     updater.StartAsync();

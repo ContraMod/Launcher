@@ -36,6 +36,7 @@ namespace Contra.DevSync
             panel = new UpdatePanel(form);
             panel.FolderButton.Click += async (s, e) => { if (ChooseFolder()) await UpdateAsync(); };
             panel.ActionButton.Click += async (s, e) => { if (Busy) Cancel(); else await UpdateAsync(); };
+            panel.FreshButton.Click += async (s, e) => await UpdateAsync(true);
             toggle.Click += async (s, e) => await ToggleAsync();
             display.Tick += (s, e) => ShowLatest();
             form.FormClosing += FormClosing;
@@ -161,14 +162,14 @@ namespace Contra.DevSync
                 MessageBox.Show(form, "These files were changed after Dev installed them, so they were left as they are:\n\n" + string.Join("\n", kept.Take(15)) + (kept.Count > 15 ? "\n..." : ""), "Contra Launcher", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
-        private async Task UpdateAsync()
+        private async Task UpdateAsync(bool fresh = false)
         {
             if (Busy || !Enabled || form.IsDisposed) return;
             ready = false;
             panel.ShowBuild(null);
             UpdateOutcome outcome = null;
-            if (!await WorkAsync("Update failed", (report, token) => outcome = Update(report, token))) return;
-            UpdateLog.Write(game, "OK build=" + outcome.BuildId + "; changed=" + outcome.Changed);
+            if (!await WorkAsync("Update failed", (report, token) => outcome = Update(fresh, report, token))) return;
+            UpdateLog.Write(game, "OK build=" + outcome.BuildId + "; changed=" + outcome.Changed + "; fresh=" + fresh + "; updated=" + outcome.UpdatedCount + "; removed=" + outcome.RemovedCount);
             panel.ShowBuild(outcome.BuildId);
 
             if (outcome.PendingPlan != null)
@@ -180,13 +181,13 @@ namespace Contra.DevSync
                 return;
             }
             ready = true;
-            panel.ShowResult("Ready to play", "Dev is up to date.", "Compare the version with other players before a match.", true);
+            panel.ShowResult("Ready to play", "Dev is up to date." + (outcome.Changed ? " Files updated: " + outcome.UpdatedCount + ", removed: " + outcome.RemovedCount + "." : ""), "Compare the version with other players before a match.", true);
             panel.ActionButton.Text = "Check updates";
             UnlockControls();
             settled.TrySetResult(true);
         }
 
-        private UpdateOutcome Update(Action<UpdateProgress> report, CancellationToken token)
+        private UpdateOutcome Update(bool fresh, Action<UpdateProgress> report, CancellationToken token)
         {
             if (!resumed)
             {
@@ -194,7 +195,7 @@ namespace Contra.DevSync
                 string build = LauncherSwap.TryResume(game);
                 if (build != null) return new UpdateOutcome { BuildId = build };
             }
-            return FolderSync.Run(game, DevSettings.Load(game), report, token);
+            return FolderSync.Run(game, DevSettings.Load(game), report, token, fresh: fresh);
         }
 
         /// <summary>Does work on the game files in the background. Returns whether it succeeded; if not, the panel says why.</summary>
@@ -202,7 +203,7 @@ namespace Contra.DevSync
         {
             LockControls();
             cancellation = new CancellationTokenSource();
-            toggle.Enabled = panel.FolderButton.Enabled = false;
+            toggle.Enabled = panel.FolderButton.Enabled = panel.FreshButton.Enabled = false;
             panel.ActionButton.Text = "Cancel";
             panel.ActionButton.Enabled = true;
             panel.ShowProgress(new UpdateProgress { Stage = "Checking for updates..." });
@@ -226,7 +227,7 @@ namespace Contra.DevSync
                 latest = null;
                 cancellation.Dispose();
                 cancellation = null;
-                toggle.Enabled = panel.FolderButton.Enabled = panel.ActionButton.Enabled = true;
+                toggle.Enabled = panel.FolderButton.Enabled = panel.FreshButton.Enabled = panel.ActionButton.Enabled = true;
                 panel.ActionButton.Text = "Retry update";
                 if (closeWhenIdle && !form.IsDisposed) form.Close();
             }

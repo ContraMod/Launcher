@@ -24,6 +24,8 @@ namespace Contra.DevSync
     {
         public string Name, FullPath, Hash;
         public long Size, Ticks;
+        /// <summary>Where it starts in FullPath, when that is an archive it is inside of.</summary>
+        public long Offset;
 
         /// <summary>Throws if the file on disk is no longer the one that was listed.</summary>
         public void AssertUnchanged()
@@ -79,7 +81,8 @@ namespace Contra.DevSync
         {
             using (var sha = SHA256.Create())
             {
-                var buffer = new byte[1048576];
+                // Most files in the archive are small, and there are thousands of them.
+                var buffer = new byte[Math.Min(1048576, Math.Max(1, count))];
                 while (count > 0)
                 {
                     token.ThrowIfCancellationRequested();

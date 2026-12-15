@@ -12,6 +12,7 @@ namespace Contra.DevSync
     public sealed class UpdateOutcome
     {
         public bool Changed;
+        public int UpdatedCount, RemovedCount;
         public string BuildId;
         /// <summary>Set when the update includes a launcher: the plan for <see cref="LauncherSwap.Handoff"/>.</summary>
         public string PendingPlan;
@@ -44,7 +45,8 @@ namespace Contra.DevSync
             return source;
         }
 
-        public static UpdateOutcome Run(string game, DevSettings settings, Action<UpdateProgress> report, CancellationToken token, Action beforeCommit = null, Action<int> afterFile = null)
+        /// <param name="fresh">Read and install everything from the source again, instead of only what differs from the game.</param>
+        public static UpdateOutcome Run(string game, DevSettings settings, Action<UpdateProgress> report, CancellationToken token, Action beforeCommit = null, Action<int> afterFile = null, bool fresh = false)
         {
             game = Path.GetFullPath(game);
             Paths.PlainDirectory(game);
@@ -66,33 +68,85 @@ namespace Contra.DevSync
                 Action assertUnchanged = () => watch.AssertUnchanged(files);
                 if (token.WaitHandle.WaitOne(settings.QuietMilliseconds)) token.ThrowIfCancellationRequested();
                 assertUnchanged();
-                var reader = new Reader("Checking local update", "Reading the synced update folder.", files, report, token);
-                foreach (var file in files) file.Hash = reader.Read(file, null);
+                string known = Path.Combine(game, FileTransaction.AreaName, "source-files.json");
+                if (!fresh) RecallHashes(known, files);
+                var unread = files.Where(f => f.Hash == null).ToList();
+                var reader = new Reader("Checking local update", "Reading new and changed files in the synced folder.", unread, report, token);
+                foreach (var file in unread) file.Hash = reader.Read(file, null);
                 assertUnchanged();
+                if (unread.Count > 0)
+                {
+                    File.Delete(known);
+                    Json.Write(known, files);
+                }
 
                 string fingerprint = Fingerprint(files), buildId = fingerprint.Substring(0, 12).ToUpperInvariant();
                 report.Stage("Verifying installed files...");
                 var installed = FullState.Load(game);
-                if (installed.Channel == "Dev" && installed.Fingerprint == fingerprint && installed.Matches(game, token)) return new UpdateOutcome { BuildId = buildId };
+                if (!fresh && installed.Channel == "Dev" && installed.Fingerprint == fingerprint && installed.Matches(game, token)) return new UpdateOutcome { BuildId = buildId };
 
-                long size = files.Sum(f => f.Size);
-                CheckSpace(game, size * 3 + settings.MinimumFreeBytes);
+                var ready = fresh ? new List<AssetFile>() : AlreadyInstalled(game, files, settings.TargetArchive, report, token);
+                var names = new HashSet<string>(ready.Select(f => f.Name));
+                var changed = files.Where(f => !names.Contains(f.Name)).ToList();
+                CheckSpace(game, changed.Sum(f => f.Size) + files.Where(f => Paths.InRoots(f.Name)).Sum(f => f.Size) + settings.MinimumFreeBytes);
                 return InStage(game, plan =>
                 {
                     plan.Fingerprint = fingerprint;
                     plan.BuildId = buildId;
                     plan.SourceCount = files.Count;
-                    plan.SourceBytes = size;
-                    var staged = CopyToStage(plan, files, report, token);
-                    var online = OnlinePackage.Latest(staged);
+                    plan.SourceBytes = files.Sum(f => f.Size);
+                    plan.UpdatedCount = changed.Count;
+                    var all = ready.Concat(CopyToStage(plan, changed, report, token)).ToList();
+                    var online = OnlinePackage.Latest(all);
                     if (online != null && BigArchive.Read(online.FullPath).Count == 0) throw new UpdateException("The Generals Online package is empty. Wait for Dropbox to finish syncing and retry.");
                     assertUnchanged();
-                    InstallPlan.Update(plan, staged, settings.TargetArchive, report, token);
+                    InstallPlan.Update(plan, all, settings.TargetArchive, report, token);
                     if (beforeCommit != null) beforeCommit();
                     assertUnchanged();
                     return Install(plan, report, token, afterFile);
                 });
             }
+        }
+
+        /// <summary>
+        /// Fills in the hashes of files that have the size and time they had when they were last read. The
+        /// list only saves time, so one that is missing or damaged is ignored.
+        /// </summary>
+        private static void RecallHashes(string path, List<AssetFile> files)
+        {
+            Paths.PlainFile(path);
+            if (!File.Exists(path)) return;
+            List<AssetFile> last;
+            try { last = Json.Read<List<AssetFile>>(path) ?? new List<AssetFile>(); }
+            catch (IOException) { return; }
+            var known = last.ToLookup(f => f.FullPath);
+            foreach (var file in files) file.Hash = known[file.FullPath].Where(f => f.Size == file.Size && f.Ticks == file.Ticks).Select(f => f.Hash).FirstOrDefault();
+        }
+
+        /// <summary>
+        /// The files of the update that the game has already, found by reading the Dev archive and the
+        /// files beside it. Each points to where it is now.
+        /// </summary>
+        private static List<AssetFile> AlreadyInstalled(string game, List<AssetFile> files, string archiveName, Action<UpdateProgress> report, CancellationToken token)
+        {
+            string archive = FileTransaction.Target(game, archiveName);
+            var packed = new Dictionary<string, AssetFile>();
+            try { if (File.Exists(archive)) packed = BigArchive.ReadFiles(archive, report, token).ToDictionary(f => f.Name); }
+            catch (IOException ex) { UpdateLog.Write(game, "The Dev archive could not be read and is built again: " + ex.Message); }
+
+            var found = new List<AssetFile>();
+            foreach (var file in files)
+            {
+                AssetFile own;
+                if (!Paths.InRoots(file.Name))
+                {
+                    string path = FileTransaction.Target(game, InstallPlan.InstalledName(game, file.Name));
+                    own = new AssetFile { Name = file.Name, FullPath = path, Size = file.Size, Hash = FileTransaction.HashOrNull(path, token) };
+                }
+                else if (!packed.TryGetValue(file.Name, out own)) continue;
+                if (own.Hash == file.Hash) found.Add(own);
+            }
+            return found;
         }
 
         /// <summary>Puts the files from before Dev back. Returns those that were changed since, which are left alone.</summary>
@@ -162,7 +216,7 @@ namespace Contra.DevSync
         {
             token.ThrowIfCancellationRequested();
             GameProcesses.EnsureStopped();
-            var outcome = new UpdateOutcome { Changed = true, BuildId = plan.BuildId };
+            var outcome = new UpdateOutcome { Changed = true, UpdatedCount = plan.UpdatedCount, RemovedCount = plan.RemovedCount, BuildId = plan.BuildId };
             if (plan.RestartRequired)
             {
                 outcome.PendingPlan = Path.Combine(plan.Stage, "plan.json");
@@ -178,7 +232,7 @@ namespace Contra.DevSync
             string root = Path.Combine(plan.Stage, "files");
             Directory.CreateDirectory(root);
             var staged = new List<AssetFile>();
-            var reader = new Reader("Preparing update", "Preparing verified game files.", files, report, token);
+            var reader = new Reader("Preparing update", "Copying new and changed files.", files, report, token);
             foreach (var file in files)
             {
                 string destination = FileTransaction.Target(root, file.Name);

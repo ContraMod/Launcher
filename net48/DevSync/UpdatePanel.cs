@@ -11,7 +11,7 @@ namespace Contra.DevSync
         private const int PanelTop = 548, VersionTop = 670, MotdTop = 692, FormHeight = 716;
         private static readonly Color Gold = Color.FromArgb(255, 210, 100), ButtonBack = Color.FromArgb(47, 35, 14);
 
-        public readonly Button ActionButton, FolderButton;
+        public readonly Button ActionButton, FolderButton, FreshButton;
         private readonly Label stageLabel, buildLabel, detailsLabel, hintLabel;
         private readonly Panel track;
         private readonly ToolTip tip = new ToolTip { AutoPopDelay = 30000 };
@@ -45,8 +45,10 @@ namespace Contra.DevSync
             track = new Panel { Location = new Point(16, 70), Size = new Size(566, 8), BackColor = Color.FromArgb(64, 51, 27) };
             track.Paint += PaintTrack;
             Controls.Add(track);
-            FolderButton = AddButton("Source folder...", 12, 32);
-            ActionButton = AddButton("", 54, 46);
+            FolderButton = AddButton("Source folder...", 9, 26);
+            ActionButton = AddButton("", 41, 30);
+            FreshButton = AddButton("Fresh", 77, 26);
+            tip.SetToolTip(FreshButton, "Reads the whole source folder again and rebuilds the Dev archive from it");
 
             animation.Tick += (s, e) => { if (!percent.HasValue) { phase += 14; track.Invalidate(); } };
             Paint += (s, e) => { using (var pen = new Pen(Color.FromArgb(141, 105, 36))) e.Graphics.DrawRectangle(pen, 0, 0, Width - 1, Height - 1); };

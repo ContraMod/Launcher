@@ -18,7 +18,7 @@ namespace Contra.DevSync
         public string Game, Stage, Id, BuildId, Fingerprint;
         public bool RestartRequired;
         public List<PlannedFile> Files = new List<PlannedFile>();
-        public int SourceCount;
+        public int SourceCount, UpdatedCount, RemovedCount;
         public long SourceBytes;
     }
 

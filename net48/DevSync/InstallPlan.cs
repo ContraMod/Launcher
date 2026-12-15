@@ -69,7 +69,7 @@ namespace Contra.DevSync
         /// The name a file has in the game folder, so that an archive the player turned on or off stays
         /// that way. A new one is on or off as it is in the source.
         /// </summary>
-        private static string InstalledName(string game, string name)
+        internal static string InstalledName(string game, string name)
         {
             if (!IsSwitchable(name)) return name;
             string on = Canonical(name), off = Switched(on);
@@ -78,7 +78,10 @@ namespace Contra.DevSync
             return isOn ? on : isOff ? off : name;
         }
 
-        /// <param name="files">The update's files, already copied to the "files" folder of the stage.</param>
+        /// <param name="files">
+        /// All files of the update. Those that are not yet in the game folder or the Dev archive were
+        /// copied to the "files" folder of the stage.
+        /// </param>
         public static FullPlan Update(FullPlan plan, List<AssetFile> files, string archiveName, Action<UpdateProgress> report, CancellationToken token)
         {
             if (files.Any(f => f.Name.Equals(archiveName, StringComparison.OrdinalIgnoreCase))) throw new UpdateException("The update folder contains " + archiveName + ", which the launcher builds itself.");
@@ -86,8 +89,15 @@ namespace Contra.DevSync
             var prior = FullState.Load(plan.Game);
             var state = new FullState { Fingerprint = plan.Fingerprint, BuildId = plan.BuildId, SourceCount = plan.SourceCount, SourceBytes = plan.SourceBytes };
 
-            string archive = Path.Combine(Directory.CreateDirectory(Path.Combine(plan.Stage, "generated")).FullName, "dev.big");
-            BigArchive.Build(files.Where(f => Paths.InRoots(f.Name)), archive, report, token);
+            string archive = FileTransaction.Target(plan.Game, archiveName), built = Path.Combine(Directory.CreateDirectory(Path.Combine(plan.Stage, "generated")).FullName, "dev.big");
+            var packed = files.Where(f => Paths.InRoots(f.Name)).ToList();
+            var before = NamesIn(archive);
+            plan.RemovedCount = before.Except(packed.Select(f => f.Name), StringComparer.OrdinalIgnoreCase).Count();
+            if (before.Count != packed.Count || packed.Any(f => f.FullPath != archive))
+            {
+                BigArchive.Build(packed, built, report, token);
+                archive = built;
+            }
             Install(plan, prior, state, archiveName, @"generated\dev.big", Hashing.File(archive, token), token);
 
             foreach (var file in files.Where(f => !Paths.InRoots(f.Name)))
@@ -113,7 +123,14 @@ namespace Contra.DevSync
             foreach (string name in OnlinePackage.OlderInstalled(plan.Game, onlineVersion))
                 plan.Files.Add(new PlannedFile { Target = name, PreviousHash = Hashing.File(FileTransaction.Target(plan.Game, name), token), Remove = true });
 
+            plan.RemovedCount += plan.Files.Count(f => f.Remove);
             return Finish(plan, state, token);
+        }
+
+        private static List<string> NamesIn(string archive)
+        {
+            try { return File.Exists(archive) ? BigArchive.Read(archive).Select(e => e.Name).ToList() : new List<string>(); }
+            catch (IOException) { return new List<string>(); } // Damaged, so it is built again.
         }
 
         /// <summary>Plans the way back to the files from before Dev.</summary>
