@@ -12,8 +12,11 @@ namespace Contra.DevSync
     public sealed class UpdateOutcome
     {
         public bool Changed;
-        public int UpdatedCount, RemovedCount;
         public string BuildId;
+        /// <summary>The files that were installed and taken out, and those the player had changed since the last update.</summary>
+        public List<string> Updated = new List<string>(), Removed = new List<string>(), Replaced = new List<string>();
+        /// <summary>Whether the source is no longer what was installed. Only looks at names, sizes and times.</summary>
+        public Func<bool> IsOutdated;
         /// <summary>Set when the update includes a launcher: the plan for <see cref="LauncherSwap.Handoff"/>.</summary>
         public string PendingPlan;
     }
@@ -27,6 +30,9 @@ namespace Contra.DevSync
         /// <summary>Publisher files at the top of the source that are not part of the game.</summary>
         private const string PublisherFolder = "__ContraUpdater";
         private static readonly string[] SystemFiles = { "desktop.ini", "thumbs.db", ".ds_store" };
+        /// <summary>After something new arrives, or after Dropbox starts, more may follow for this long.</summary>
+        private static readonly TimeSpan SyncTime = TimeSpan.FromMinutes(1);
+        private const int Attempts = 5;
 
         /// <summary>Returns the full path of a usable source folder, or throws with what is wrong with it.</summary>
         public static string ValidateSource(string game, string source)
@@ -59,54 +65,91 @@ namespace Contra.DevSync
             {
                 FileTransaction.Recover(game);
                 CleanUp(game);
-
-                report.Stage("Checking local update folder...");
-                var files = List(source);
-                CheckFiles(files, settings);
-                Paths.KeepOffline(files, token);
-                watch.Start();
-                Action assertUnchanged = () => watch.AssertUnchanged(files);
-                if (token.WaitHandle.WaitOne(settings.QuietMilliseconds)) token.ThrowIfCancellationRequested();
-                assertUnchanged();
-                string known = KnownFiles(game);
-                if (!fresh) RecallHashes(known, files);
-                var unread = files.Where(f => f.Hash == null).ToList();
-                var reader = new Reader("Checking local update", "Reading new and changed files in the synced folder.", unread, report, token);
-                foreach (var file in unread) file.Hash = reader.Read(file, null);
-                assertUnchanged();
-                if (unread.Count > 0)
-                    FileTransaction.IfPossible(() =>
+                for (int attempt = 1; ; attempt++)
+                    try
                     {
-                        File.Delete(known);
-                        Json.Write(known, files);
-                    });
-
-                string fingerprint = Fingerprint(files), buildId = fingerprint.Substring(0, 12).ToUpperInvariant();
-                report.Stage("Verifying installed files...");
-                var installed = FullState.Load(game);
-                if (!fresh && installed.Channel == "Dev" && installed.Fingerprint == fingerprint && installed.Matches(game, token)) return new UpdateOutcome { BuildId = buildId };
-
-                var ready = fresh ? new List<AssetFile>() : AlreadyInstalled(game, files, settings.TargetArchive, report, token);
-                var names = new HashSet<string>(ready.Select(f => f.Name));
-                var changed = files.Where(f => !names.Contains(f.Name)).ToList();
-                CheckSpace(game, changed.Sum(f => f.Size) + files.Where(f => Paths.InRoots(f.Name)).Sum(f => f.Size) + settings.MinimumFreeBytes);
-                return InStage(game, plan =>
-                {
-                    plan.Fingerprint = fingerprint;
-                    plan.BuildId = buildId;
-                    plan.SourceCount = files.Count;
-                    plan.SourceBytes = files.Sum(f => f.Size);
-                    plan.UpdatedCount = changed.Count;
-                    var all = ready.Concat(CopyToStage(plan, changed, report, token)).ToList();
-                    var online = OnlinePackage.Latest(all);
-                    if (online != null && BigArchive.Read(online.FullPath).Count == 0) throw new UpdateException("The Generals Online package is empty. Wait for Dropbox to finish syncing and retry.");
-                    assertUnchanged();
-                    InstallPlan.Update(plan, all, settings.TargetArchive, report, token);
-                    if (beforeCommit != null) beforeCommit();
-                    assertUnchanged();
-                    return Install(plan, report, token, afterFile);
-                });
+                        WaitForSync(source, watch, attempt > 1, settings.QuietMilliseconds, report, token);
+                        return Update(game, source, watch, settings, report, token, beforeCommit, afterFile, fresh);
+                    }
+                    // Files that vanish are being synced as well.
+                    catch (IOException ex) when (attempt < Attempts && (ex is SourceChangedException || ex is FileNotFoundException || ex is DirectoryNotFoundException)) { }
             }
+        }
+
+        /// <summary>
+        /// Waits until nothing in the source has changed for a while. Dropbox cannot be asked whether it is
+        /// done: Windows has a status for that, but it says "idle" even during a sync.
+        /// </summary>
+        private static void WaitForSync(string source, SourceWatch watch, bool syncing, int quiet, Action<UpdateProgress> report, CancellationToken token)
+        {
+            report.Stage("Checking for updates...");
+            DateTime now = DateTime.UtcNow;
+            Func<DateTime, bool> recent = time => time > now - SyncTime && time <= now;
+            syncing |= List(source).Any(f => recent(new DateTime(f.Ticks)) || recent(File.GetCreationTimeUtc(f.FullPath)));
+            do
+            {
+                if (syncing) report.Stage("Waiting for Dropbox...");
+                watch.Start();
+                // Files arrive one after the other, with pauses while a large one is downloaded.
+                if (token.WaitHandle.WaitOne(quiet * (syncing ? 5 : 1))) token.ThrowIfCancellationRequested();
+            }
+            while (watch.Changed && (syncing = true));
+        }
+
+        private static UpdateOutcome Update(string game, string source, SourceWatch watch, DevSettings settings, Action<UpdateProgress> report, CancellationToken token, Action beforeCommit, Action<int> afterFile, bool fresh)
+        {
+            var files = List(source);
+            CheckFiles(files, settings);
+            Paths.KeepOffline(files, token);
+            watch.Start();
+            Action assertUnchanged = () => watch.AssertUnchanged(files);
+            string known = KnownFiles(game);
+            if (!fresh) RecallHashes(known, files);
+            var unread = files.Where(f => f.Hash == null).ToList();
+            var reader = new Reader("Checking local update", unread, report, token);
+            foreach (var file in unread) file.Hash = reader.Read(file, null);
+            if (unread.Count > 0)
+                FileTransaction.IfPossible(() =>
+                {
+                    File.Delete(known);
+                    Json.Write(known, files);
+                });
+            assertUnchanged();
+
+            string fingerprint = Fingerprint(files), buildId = fingerprint.Substring(0, 12).ToUpperInvariant();
+            Func<bool> isOutdated = () => !Same(files, List(source));
+            report.Stage("Verifying installed files...");
+            var installed = FullState.Load(game);
+            if (!fresh && installed.Channel == "Dev" && installed.Fingerprint == fingerprint && installed.Matches(game, token)) return new UpdateOutcome { BuildId = buildId, IsOutdated = isOutdated };
+
+            var wanted = InstallPlan.Wanted(files);
+            var ready = fresh ? new List<AssetFile>() : AlreadyInstalled(game, wanted, settings.TargetArchive, report, token);
+            var names = new HashSet<string>(ready.Select(f => f.Name));
+            var changed = wanted.Where(f => !names.Contains(f.Name)).ToList();
+            CheckSpace(game, changed.Sum(f => f.Size) + files.Where(f => Paths.InRoots(f.Name)).Sum(f => f.Size) + settings.MinimumFreeBytes);
+            return InStage(game, plan =>
+            {
+                plan.Fingerprint = fingerprint;
+                plan.BuildId = buildId;
+                plan.SourceCount = files.Count;
+                plan.SourceBytes = files.Sum(f => f.Size);
+                plan.Updated.AddRange(changed.Select(f => f.Name));
+                var all = ready.Concat(CopyToStage(plan, changed, report, token)).ToList();
+                var online = OnlinePackage.Latest(all);
+                if (online != null && BigArchive.Read(online.FullPath).Count == 0) throw new UpdateException("The Generals Online package is empty. Wait for Dropbox to finish syncing and retry.");
+                assertUnchanged();
+                InstallPlan.Update(plan, all, settings.TargetArchive, report, token);
+                if (beforeCommit != null) beforeCommit();
+                assertUnchanged();
+                var outcome = Install(plan, report, token, afterFile);
+                outcome.IsOutdated = isOutdated;
+                return outcome;
+            });
+        }
+
+        private static bool Same(List<AssetFile> files, List<AssetFile> others)
+        {
+            return files.Count == others.Count && !files.Where((f, i) => f.Name != others[i].Name || f.Size != others[i].Size || f.Ticks != others[i].Ticks).Any();
         }
 
         private static string KnownFiles(string game) { return Path.Combine(game, FileTransaction.AreaName, "source-files.json"); }
@@ -219,7 +262,7 @@ namespace Contra.DevSync
         {
             token.ThrowIfCancellationRequested();
             GameProcesses.EnsureStopped();
-            var outcome = new UpdateOutcome { Changed = true, UpdatedCount = plan.UpdatedCount, RemovedCount = plan.RemovedCount, BuildId = plan.BuildId };
+            var outcome = new UpdateOutcome { Changed = true, Updated = plan.Updated, Removed = plan.Removed, Replaced = plan.Replaced, BuildId = plan.BuildId };
             if (plan.RestartRequired)
             {
                 outcome.PendingPlan = Path.Combine(plan.Stage, "plan.json");
@@ -235,7 +278,7 @@ namespace Contra.DevSync
             string root = Path.Combine(plan.Stage, "files");
             Directory.CreateDirectory(root);
             var staged = new List<AssetFile>();
-            var reader = new Reader("Preparing update", "Copying new and changed files.", files, report, token);
+            var reader = new Reader("Preparing update", files, report, token);
             foreach (var file in files)
             {
                 string destination = FileTransaction.Target(root, file.Name);
@@ -244,9 +287,9 @@ namespace Contra.DevSync
                 {
                     if (reader.Read(file, output) != file.Hash)
                     {
-                        // The remembered hash may be the wrong one, and a retry would stop here again.
+                        // The remembered hash may be the wrong one, and the next attempt would stop here again.
                         FileTransaction.IfPossible(() => File.Delete(KnownFiles(plan.Game)));
-                        throw new UpdateException("Update files changed during preparation. Please retry.");
+                        throw new SourceChangedException("Update files changed during preparation. Please retry.");
                     }
                     output.Flush(true);
                 }
@@ -308,16 +351,36 @@ namespace Contra.DevSync
             }
         }
 
-        private static bool DropboxRunning()
+        /// <summary>When Dropbox was started, or null if it is not running.</summary>
+        private static DateTime? DropboxStart()
         {
-            var clients = Process.GetProcessesByName("Dropbox");
-            foreach (var client in clients) client.Dispose();
-            return clients.Length > 0;
+            DateTime? first = null;
+            foreach (var client in Process.GetProcessesByName("Dropbox"))
+                using (client)
+                {
+                    DateTime start = DateTime.MinValue;
+                    try { start = client.StartTime; }
+                    catch (System.ComponentModel.Win32Exception) { } // Of another user, so not started by this launcher.
+                    catch (InvalidOperationException) { continue; } // It has just ended.
+                    if (first == null || start < first) first = start;
+                }
+            return first;
         }
 
         private static void EnsureDropbox(Action<UpdateProgress> report, CancellationToken token)
         {
-            if (DropboxRunning()) return;
+            StartDropbox(report, token);
+            // Right after its start, Dropbox does not know yet what is new.
+            while (DateTime.Now - DropboxStart() < SyncTime)
+            {
+                report.Stage("Waiting for Dropbox...");
+                if (token.WaitHandle.WaitOne(500)) token.ThrowIfCancellationRequested();
+            }
+        }
+
+        private static void StartDropbox(Action<UpdateProgress> report, CancellationToken token)
+        {
+            if (DropboxStart() != null) return;
             string installed = new[] { Environment.SpecialFolder.ProgramFilesX86, Environment.SpecialFolder.ProgramFiles, Environment.SpecialFolder.LocalApplicationData }
                 .Select(folder => Path.Combine(Environment.GetFolderPath(folder), @"Dropbox\Client\Dropbox.exe")).FirstOrDefault(File.Exists);
             if (installed != null)
@@ -329,7 +392,7 @@ namespace Contra.DevSync
                 for (int i = 0; i < 30; i++)
                 {
                     if (token.WaitHandle.WaitOne(500)) token.ThrowIfCancellationRequested();
-                    if (DropboxRunning()) return;
+                    if (DropboxStart() != null) return;
                 }
             }
             throw new UpdateException("Start Dropbox, wait for sync to finish, then click Retry update.");
@@ -360,6 +423,8 @@ namespace Contra.DevSync
                 watcher.EnableRaisingEvents = true;
             }
 
+            public bool Changed { get { return Volatile.Read(ref changes) != 0; } }
+
             /// <summary>Forgets the changes so far; those to the listed files still show in the list.</summary>
             public void Start() { Volatile.Write(ref changes, 0); }
 
@@ -371,9 +436,8 @@ namespace Contra.DevSync
             public void AssertUnchanged(List<AssetFile> files)
             {
                 // Watchers can miss events, so the list is compared as well.
-                var now = List(source);
-                if (Volatile.Read(ref changes) != 0 || now.Count != files.Count || files.Where((f, i) => f.Name != now[i].Name || f.Size != now[i].Size || f.Ticks != now[i].Ticks).Any())
-                    throw new UpdateException("Update files are changing. Wait for Dropbox to finish syncing and retry.");
+                if (Changed || !Same(files, List(source)))
+                    throw new SourceChangedException("Update files are changing. Wait for Dropbox to finish syncing and retry.");
             }
 
             public void Dispose() { watcher.Dispose(); }
@@ -384,17 +448,16 @@ namespace Contra.DevSync
         {
             private readonly Stopwatch clock = Stopwatch.StartNew();
             private readonly TransferMeter meter = new TransferMeter();
-            private readonly string stage, detail;
+            private readonly string stage;
             private readonly long total;
             private readonly Action<UpdateProgress> report;
             private readonly CancellationToken token;
             private long bytes;
             private double lastReport;
 
-            public Reader(string stage, string detail, List<AssetFile> files, Action<UpdateProgress> report, CancellationToken token)
+            public Reader(string stage, List<AssetFile> files, Action<UpdateProgress> report, CancellationToken token)
             {
                 this.stage = stage;
-                this.detail = detail;
                 this.report = report;
                 this.token = token;
                 total = files.Sum(f => f.Size);
@@ -418,14 +481,12 @@ namespace Contra.DevSync
                         bytes += read;
                         double now = clock.Elapsed.TotalSeconds;
                         if (now - lastReport < 0.15 && bytes != total) continue;
-                        var progress = meter.Sample(stage, bytes, total, now);
-                        progress.Detail = detail;
-                        report(progress);
+                        report(meter.Sample(stage, bytes, total, now));
                         lastReport = now;
                     }
                     sha.TransformFinalBlock(new byte[0], 0, 0);
                     file.AssertUnchanged();
-                    if (count != file.Size) throw new UpdateException("An update file changed while being read: " + file.Name + ". Please retry.");
+                    if (count != file.Size) throw new SourceChangedException("An update file changed while being read: " + file.Name + ". Please retry.");
                     return Hashing.Hex(sha.Hash);
                 }
             }

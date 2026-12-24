@@ -27,6 +27,7 @@ namespace Contra.DevSync
         private CancellationTokenSource cancellation;
         private UpdateProgress latest;
         private bool ready, closeWhenIdle;
+        private Func<bool> isOutdated;
 
         public DevUpdater(Form form, CheckBox toggle, string game)
         {
@@ -62,6 +63,21 @@ namespace Contra.DevSync
         public bool RestartPending { get; private set; }
 
         public bool CanLaunch { get { return !Enabled || ready; } }
+
+        /// <summary>
+        /// Whether the game can start now. If something new has arrived since the last check, that is
+        /// installed first, and the player has to click Launch again.
+        /// </summary>
+        public bool ReadyToLaunch()
+        {
+            if (!CanLaunch) return false;
+            try { if (!Enabled || !isOutdated()) return true; }
+            // Without the source, what is installed can still be played.
+            catch (IOException) { return true; }
+            catch (UnauthorizedAccessException) { return true; }
+            _ = UpdateAsync(launching: true);
+            return false;
+        }
 
         private bool Busy { get { return cancellation != null; } }
 
@@ -159,32 +175,47 @@ namespace Contra.DevSync
             UnlockControls();
             settled.TrySetResult(true);
             if (kept.Count > 0)
-                MessageBox.Show(form, "These files were changed after Dev installed them, so they were left as they are:\n\n" + string.Join("\n", kept.Take(15)) + (kept.Count > 15 ? "\n..." : ""), "Contra Launcher", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(form, "These files were left as they are, because they were changed after Dev installed them or because there is no backup:\n\n" + string.Join("\n", kept.Take(15)) + (kept.Count > 15 ? "\n..." : ""), "Contra Launcher", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
-        private async Task UpdateAsync(bool fresh = false)
+        private async Task UpdateAsync(bool fresh = false, bool launching = false)
         {
             if (Busy || !Enabled || form.IsDisposed) return;
             ready = false;
             panel.ShowBuild(null);
             UpdateOutcome outcome = null;
             if (!await WorkAsync("Update failed", (report, token) => outcome = FolderSync.Run(game, DevSettings.Load(game), report, token, fresh: fresh))) return;
-            UpdateLog.Write(game, "OK build=" + outcome.BuildId + "; changed=" + outcome.Changed + "; fresh=" + fresh + "; updated=" + outcome.UpdatedCount + "; removed=" + outcome.RemovedCount);
+            UpdateLog.Write(game, "OK build=" + outcome.BuildId + "; changed=" + outcome.Changed + "; fresh=" + fresh + "; updated=" + outcome.Updated.Count + "; removed=" + outcome.Removed.Count +
+                Names("updated", outcome.Updated) + Names("removed", outcome.Removed) + Names("replaced although changed on this PC, see " + FileTransaction.BackupsPath, outcome.Replaced));
             panel.ShowBuild(outcome.BuildId);
 
             if (outcome.PendingPlan != null)
             {
-                panel.ShowResult("Restarting launcher...", "Installing the new launcher.", "", true);
+                panel.ShowResult("Restarting launcher...", "", true);
                 RestartPending = Try(() => LauncherSwap.Handoff(game, outcome.PendingPlan));
                 if (RestartPending) form.Close();
-                else panel.ShowResult("Update failed", "The new launcher could not be installed. Please retry.", "", false);
+                else panel.ShowResult("Update failed", "The new launcher could not be installed. Please retry.", false);
                 return;
             }
             ready = true;
-            panel.ShowResult("Ready to play", "Dev is up to date." + (outcome.Changed ? " Files updated: " + outcome.UpdatedCount + ", removed: " + outcome.RemovedCount + "." : ""), "Compare the version with other players before a match.", true);
+            isOutdated = outcome.IsOutdated;
+            var details = new List<string>();
+            if (outcome.Updated.Count > 0) details.Add(Files(outcome.Updated) + " updated");
+            if (outcome.Removed.Count > 0) details.Add(Files(outcome.Removed) + " removed");
+            if (outcome.Replaced.Count > 0) details.Add(Files(outcome.Replaced) + " of yours backed up");
+            panel.ShowResult("Ready to play", launching ? "New files installed. Click Launch again." : details.Count > 0 ? string.Join(", ", details) : "Up to date", true,
+                outcome.Replaced.Count == 0 ? null : "Your own files were replaced. Copies are in " + FileTransaction.BackupsPath + "\n\n" + string.Join("\n", outcome.Replaced.Take(15)));
             panel.ActionButton.Text = "Check updates";
             UnlockControls();
             settled.TrySetResult(true);
+        }
+
+        private static string Files(List<string> files) { return files.Count + (files.Count == 1 ? " file" : " files"); }
+
+        /// <summary>One line of the log for each file; a first installation has thousands.</summary>
+        private static string Names(string what, List<string> files)
+        {
+            return string.Concat(files.Take(200).Select(name => Environment.NewLine + "    " + what + ": " + name)) + (files.Count > 200 ? Environment.NewLine + "    " + what + ": " + (files.Count - 200) + " more" : "");
         }
 
         /// <summary>Does work on the game files in the background. Returns whether it succeeded; if not, the panel says why.</summary>
@@ -207,7 +238,7 @@ namespace Contra.DevSync
             {
                 UpdateLog.Write(game, "ERROR " + ex);
                 bool cancelled = token.IsCancellationRequested;
-                panel.ShowResult(cancelled ? "Cancelled" : failure, cancelled ? "Click Retry update to continue, or untick Dev." : Explain(ex), "", false);
+                panel.ShowResult(cancelled ? "Cancelled" : failure, cancelled ? "Click Retry update to continue, or untick Dev." : Explain(ex), false);
                 return false;
             }
             finally

@@ -12,7 +12,7 @@ namespace Contra.DevSync
         private static readonly Color Gold = Color.FromArgb(255, 210, 100), ButtonBack = Color.FromArgb(47, 35, 14);
 
         public readonly Button ActionButton, FolderButton, FreshButton;
-        private readonly Label stageLabel, buildLabel, detailsLabel, hintLabel;
+        private readonly Label stageLabel, buildLabel, detailsLabel;
         private readonly Panel track;
         private readonly ToolTip tip = new ToolTip { AutoPopDelay = 30000 };
         private readonly Timer animation = new Timer { Interval = 80 };
@@ -31,18 +31,17 @@ namespace Contra.DevSync
             BackColor = Color.FromArgb(24, 19, 11);
             ForeColor = Gold;
 
-            stageLabel = AddLabel(16, 10, 380, 24, 12F, FontStyle.Bold, Gold);
-            buildLabel = AddLabel(396, 13, 186, 20, 9F, FontStyle.Regular, Gold);
+            stageLabel = AddLabel(16, 14, 380, 24, 12F, FontStyle.Bold, Gold);
+            buildLabel = AddLabel(396, 17, 186, 20, 9F, FontStyle.Regular, Gold);
             buildLabel.TextAlign = ContentAlignment.MiddleRight;
             buildLabel.Cursor = Cursors.Hand;
             buildLabel.Click += (s, e) => CopyBuild();
-            tip.SetToolTip(buildLabel, "Click to copy");
-            detailsLabel = AddLabel(16, 40, 566, 21, 9F, FontStyle.Regular, Color.FromArgb(236, 229, 210));
+            tip.SetToolTip(buildLabel, "Everyone in a match needs the same version. Click to copy.");
+            // Two lines high, for what went wrong; everything else is short.
+            detailsLabel = AddLabel(16, 44, 566, 34, 9F, FontStyle.Regular, Color.FromArgb(236, 229, 210));
             detailsLabel.AutoEllipsis = true;
-            detailsLabel.TextChanged += (s, e) => tip.SetToolTip(detailsLabel, detailsLabel.Text);
-            hintLabel = AddLabel(16, 87, 566, 18, 8F, FontStyle.Regular, Color.FromArgb(174, 160, 126));
 
-            track = new Panel { Location = new Point(16, 70), Size = new Size(566, 8), BackColor = Color.FromArgb(64, 51, 27) };
+            track = new Panel { Location = new Point(16, 88), Size = new Size(566, 8), BackColor = Color.FromArgb(64, 51, 27) };
             track.Paint += PaintTrack;
             Controls.Add(track);
             FolderButton = AddButton("Source folder...", 9, 26);
@@ -94,22 +93,22 @@ namespace Contra.DevSync
         public void ShowProgress(UpdateProgress progress)
         {
             percent = progress.Percent;
-            stageLabel.Text = progress.Stage + (percent.HasValue ? "  |  " + percent + "%" : "");
-            if (progress.IsTransfer)
-                detailsLabel.Text = TransferMeter.Megabytes(progress.Completed) + " / " + TransferMeter.Megabytes(progress.Total.Value) + "   |   " +
-                    (progress.BytesPerSecond.HasValue ? TransferMeter.Megabytes(progress.BytesPerSecond.Value, "0.00") + "/s" : "Measuring speed...") + "   |   Left: " + TransferMeter.TimeLeft(progress.SecondsRemaining);
-            else
-                detailsLabel.Text = progress.Total.HasValue ? progress.Completed + " / " + progress.Total + " files" : "Please wait...";
-            hintLabel.Text = progress.Detail ?? "";
-            track.Invalidate();
+            stageLabel.Text = progress.Stage + (percent.HasValue ? "  " + percent + "%" : "");
+            ShowDetails(progress.SecondsRemaining.HasValue ? TransferMeter.TimeLeft(progress.SecondsRemaining.Value) + " left" : "", null);
         }
 
-        public void ShowResult(string title, string details, string hint, bool success)
+        /// <param name="more">What to show when the mouse is over the details, if that is more than the details.</param>
+        public void ShowResult(string title, string details, bool success, string more = null)
         {
             percent = success ? 100 : 0;
             stageLabel.Text = title;
-            detailsLabel.Text = details;
-            hintLabel.Text = hint;
+            ShowDetails(details, more);
+        }
+
+        private void ShowDetails(string text, string more)
+        {
+            detailsLabel.Text = text;
+            tip.SetToolTip(detailsLabel, more ?? text);
             track.Invalidate();
         }
 

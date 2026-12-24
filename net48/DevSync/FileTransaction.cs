@@ -18,8 +18,10 @@ namespace Contra.DevSync
         public string Game, Stage, Id, BuildId, Fingerprint;
         public bool RestartRequired;
         public List<PlannedFile> Files = new List<PlannedFile>();
-        public int SourceCount, UpdatedCount, RemovedCount;
+        public int SourceCount;
         public long SourceBytes;
+        /// <summary>For telling the player, see <see cref="UpdateOutcome"/>.</summary>
+        public List<string> Updated = new List<string>(), Removed = new List<string>(), Replaced = new List<string>();
     }
 
     /// <summary>
@@ -173,8 +175,9 @@ namespace Contra.DevSync
 
         /// <summary>
         /// Deletes what updates replaced, or each would leave a copy of the whole Dev archive. Only files
-        /// that Dev had installed go: the state saved along with them tells which those are. Files of the
-        /// player's own stay, as does everything that turning Dev off needs.
+        /// that Dev had installed go: the state saved along with them tells which those are. Of the player's
+        /// own files one copy each stays, as does everything that turning Dev off needs. A Dev archive that
+        /// was changed by hand stays for a week.
         /// </summary>
         public static void DeleteReplaced(string game)
         {
@@ -184,9 +187,12 @@ namespace Contra.DevSync
             if (!Directory.Exists(backups) || !File.Exists(Path.Combine(game, StatePath))) return;
 
             var needed = new HashSet<string>(FullState.Load(game).Items.Where(i => i.OriginalBackup != null).Select(i => Path.Combine(game, i.OriginalBackup)), StringComparer.OrdinalIgnoreCase);
-            foreach (string set in Directory.GetDirectories(backups, "full-*"))
+            var kept = new HashSet<string>();
+            foreach (string file in needed.Where(File.Exists)) IfPossible(() => kept.Add(Hashing.File(file, CancellationToken.None)));
+            foreach (string set in Directory.GetDirectories(backups, "full-*").OrderByDescending(Directory.GetCreationTimeUtc))
                 IfPossible(() =>
                 {
+                    bool old = DateTime.UtcNow - Directory.GetCreationTimeUtc(set) > TimeSpan.FromDays(7);
                     string state = Path.Combine(set, StatePath);
                     var installed = new HashSet<string>(File.Exists(state) ? Json.Read<FullState>(state).Items.Select(i => i.Hash) : new string[0]);
                     bool empty = true;
@@ -194,7 +200,8 @@ namespace Contra.DevSync
                     {
                         Paths.PlainDirectory(Path.GetDirectoryName(file));
                         Paths.PlainFile(file);
-                        if (installed.Count > 0 && !needed.Contains(file) && installed.Contains(Hashing.File(file, CancellationToken.None))) File.Delete(file);
+                        string hash = needed.Contains(file) ? null : Hashing.File(file, CancellationToken.None);
+                        if (hash != null && (installed.Contains(hash) || (old && InstallPlan.IsDevArchive(Path.GetFileName(file))) || !kept.Add(hash))) File.Delete(file);
                         else empty = false;
                     }
                     if (empty) DeleteTree(set);

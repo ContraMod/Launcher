@@ -14,9 +14,15 @@ using System.Threading;
 namespace Contra.DevSync
 {
     /// <summary>A problem the player can act on: its message is shown as it is.</summary>
-    public sealed class UpdateException : IOException
+    public class UpdateException : IOException
     {
         public UpdateException(string message) : base(message) { }
+    }
+
+    /// <summary>The source changed while it was being read, so the update has to start over.</summary>
+    public sealed class SourceChangedException : UpdateException
+    {
+        public SourceChangedException(string message) : base(message) { }
     }
 
     /// <summary>One file of the update, named by its path relative to the source folder.</summary>
@@ -32,7 +38,7 @@ namespace Contra.DevSync
         {
             var now = new FileInfo(FullPath);
             if (!now.Exists || now.Length != Size || now.LastWriteTimeUtc.Ticks != Ticks)
-                throw new UpdateException("An update file changed while being read: " + Name + ". Please retry.");
+                throw new SourceChangedException("An update file changed while being read: " + Name + ". Please retry.");
         }
     }
 

@@ -839,7 +839,7 @@ namespace Contra
         }
         private void LaunchBtn_Click(object sender, EventArgs e)
         {
-            if (!devUpdater.CanLaunch) return;
+            if (!devUpdater.ReadyToLaunch()) return;
 
             // Either binary may be the one running: "generals" for the retail/.ctr swap, and
             // "generalszh" for the contraZH build. Checking only the first let a second copy start.

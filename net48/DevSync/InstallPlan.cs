@@ -27,7 +27,10 @@ namespace Contra.DevSync
         {
             string path = FileTransaction.Target(game, FileTransaction.StatePath);
             var state = File.Exists(path) ? Json.Read<FullState>(path) : null;
-            return state == null || state.Items == null ? new FullState() : state;
+            if (state == null || state.Items == null) return new FullState();
+            // Earlier launchers listed an archive twice when the source had it both on and off.
+            state.Items = state.Items.GroupBy(i => InstallPlan.Canonical(i.Path), StringComparer.OrdinalIgnoreCase).Select(g => g.First()).ToList();
+            return state;
         }
 
         /// <summary>Whether every installed file is still there and intact.</summary>
@@ -59,11 +62,13 @@ namespace Contra.DevSync
         private static bool Has(string extension, string name) { return name.EndsWith(extension, StringComparison.OrdinalIgnoreCase); }
 
         /// <summary>The launcher turns an archive off by renaming it from .big to .ctr. The Dev archive itself is always on.</summary>
-        internal static bool IsSwitchable(string name) { return (Has(".big", name) || Has(".ctr", name)) && !name.StartsWith("!!!ContraX_Dev", StringComparison.OrdinalIgnoreCase); }
+        internal static bool IsSwitchable(string name) { return (Has(".big", name) || Has(".ctr", name)) && !IsDevArchive(name); }
+
+        internal static bool IsDevArchive(string name) { return name.StartsWith("!!!ContraX_Dev", StringComparison.OrdinalIgnoreCase); }
 
         internal static string Switched(string name) { return Path.ChangeExtension(name, Has(".big", name) ? ".ctr" : ".big"); }
 
-        private static string Canonical(string name) { return Has(".ctr", name) ? Switched(name) : name; }
+        internal static string Canonical(string name) { return Has(".ctr", name) ? Switched(name) : name; }
 
         /// <summary>
         /// The name a file has in the game folder, so that an archive the player turned on or off stays
@@ -76,6 +81,18 @@ namespace Contra.DevSync
             bool isOn = File.Exists(FileTransaction.Target(game, on)), isOff = File.Exists(FileTransaction.Target(game, off));
             if (isOn && isOff) throw new UpdateException("Both " + on + " and " + off + " are in the game folder. Remove one of them, then retry.");
             return isOn ? on : isOff ? off : name;
+        }
+
+        /// <summary>
+        /// What to install: no .bak files, and each archive once. A source may have it both as .big and as
+        /// .ctr, but in the game folder that is one file. The newer one counts, or else the .ctr, which is
+        /// also the one the launcher keeps when it finds both. All of them still count for the version, so
+        /// that it is the same with earlier launchers.
+        /// </summary>
+        internal static List<AssetFile> Wanted(List<AssetFile> files)
+        {
+            return files.Where(f => !Has(".bak", f.Name)).GroupBy(f => !Paths.InRoots(f.Name) && IsSwitchable(f.Name) ? Canonical(f.Name) : f.Name, StringComparer.OrdinalIgnoreCase)
+                .Select(g => g.OrderByDescending(f => f.Ticks).ThenBy(f => Has(".big", f.Name)).First()).ToList();
         }
 
         /// <param name="files">
@@ -92,7 +109,7 @@ namespace Contra.DevSync
             string archive = FileTransaction.Target(plan.Game, archiveName), built = Path.Combine(Directory.CreateDirectory(Path.Combine(plan.Stage, "generated")).FullName, "dev.big");
             var packed = files.Where(f => Paths.InRoots(f.Name)).ToList();
             var before = NamesIn(archive);
-            plan.RemovedCount = before.Except(packed.Select(f => f.Name), StringComparer.OrdinalIgnoreCase).Count();
+            plan.Removed.AddRange(before.Except(packed.Select(f => f.Name), StringComparer.OrdinalIgnoreCase));
             if (before.Count != packed.Count || packed.Any(f => f.FullPath != archive))
             {
                 BigArchive.Build(packed, built, report, token);
@@ -107,7 +124,7 @@ namespace Contra.DevSync
                 // A launcher from before this updater was built in would leave the player with no updates at all.
                 if (launcher && !LauncherSwap.HasUpdater(file.FullPath))
                 {
-                    if (file.FullPath.StartsWith(plan.Stage, StringComparison.OrdinalIgnoreCase)) plan.UpdatedCount--;
+                    plan.Updated.Remove(file.Name);
                     continue;
                 }
                 Install(plan, prior, state, InstalledName(plan.Game, file.Name), @"files\" + file.Name, file.Hash, token);
@@ -127,7 +144,7 @@ namespace Contra.DevSync
             foreach (string name in OnlinePackage.OlderInstalled(plan.Game, onlineVersion))
                 plan.Files.Add(new PlannedFile { Target = name, PreviousHash = Hashing.File(FileTransaction.Target(plan.Game, name), token), Remove = true });
 
-            plan.RemovedCount += plan.Files.Count(f => f.Remove);
+            plan.Removed.AddRange(plan.Files.Where(f => f.Remove).Select(f => f.Target));
             return Finish(plan, state, token);
         }
 
@@ -172,6 +189,12 @@ namespace Contra.DevSync
         {
             string previous = FileTransaction.HashOrNull(FileTransaction.Target(plan.Game, target), token);
             var old = prior.Items.FirstOrDefault(i => Canonical(i.Path).Equals(Canonical(target), StringComparison.OrdinalIgnoreCase));
+            if (old != null && previous != null && previous != old.Hash && previous != hash)
+            {
+                plan.Replaced.Add(target);
+                // The player's own file, so from now on it is the one that turning Dev off brings back.
+                if (!IsDevArchive(target)) old = null;
+            }
             var item = new InstalledItem
             {
                 Path = target,

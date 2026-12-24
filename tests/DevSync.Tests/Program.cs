@@ -161,6 +161,33 @@ namespace Contra.DevSync.Tests
                 Put(source, "option.ctr", "option-v2");
                 Check(Run().Changed && !Exists("option.ctr") && Get("option.big") == "option-v2" && !Run().Changed);
             });
+            Test("An archive that comes both on and off is one file in the game folder", () =>
+            {
+                Action<string> pair = text =>
+                {
+                    Put(source, "pair.ctr", text);
+                    Put(source, "pair.big", text);
+                    File.SetLastWriteTimeUtc(Path.Combine(source, "pair.ctr"), File.GetLastWriteTimeUtc(Path.Combine(source, "pair.big")));
+                };
+                pair("pair-v1");
+                Check(Run().Changed && !Exists("pair.big") && Get("pair.ctr") == "pair-v1" && !Run().Changed);
+                pair("pair-v2");
+                Check(Run().Updated.Count == 1 && !Exists("pair.big") && Get("pair.ctr") == "pair-v2" && !Run().Changed);
+                File.Move(Path.Combine(game, "pair.ctr"), Path.Combine(game, "pair.big"));
+                Put(source, "pair.big", "pair-v3");
+                File.SetLastWriteTimeUtc(Path.Combine(source, "pair.ctr"), DateTime.UtcNow.AddMinutes(-5));
+                Check(Run().Changed && !Exists("pair.ctr") && Get("pair.big") == "pair-v3" && !Run().Changed);
+
+                // As earlier launchers left it.
+                string path = Path.Combine(game, FileTransaction.StatePath);
+                var state = Json.Read<FullState>(path);
+                state.Items.Add(state.Items.Single(i => i.Path == "pair.big"));
+                File.Delete(path);
+                Json.Write(path, state);
+                File.Delete(Path.Combine(source, "pair.big"));
+                File.Delete(Path.Combine(source, "pair.ctr"));
+                Check(Run().Removed.Count == 1 && !Exists("pair.big") && !Run().Changed);
+            });
             Test("Having an archive both on and off stops the update", () =>
             {
                 Put(game, "extra.ctr", "second copy");
@@ -177,6 +204,37 @@ namespace Contra.DevSync.Tests
                 Throws<UpdateException>(() => Run(null, () => Put(source, @"Window\test.dat", "Window-v2")));
                 Check(Hash(Archive) == archive && Get(FileTransaction.StatePath) == state);
                 Check(Run().Changed);
+            });
+            Test("One that changes only once is read again without the player having to retry", () =>
+            {
+                int times = 0;
+                Put(source, @"Art\test.dat", "Art-once");
+                Check(Run(null, () => { if (times++ == 0) Put(source, @"Window\test.dat", "Window-once"); }).Changed && times == 2);
+                Check(Packed(@"Art\test.dat") == "Art-once" && Packed(@"Window\test.dat") == "Window-once" && !Run().Changed);
+            });
+            Test("While files are still arriving, the update waits for the last one", () =>
+            {
+                var patient = Settings();
+                patient.QuietMilliseconds = 100;
+                int arrived = 0;
+                Put(source, @"Data\test.dat", "Data-first");
+                var clock = Stopwatch.StartNew();
+                FolderSync.Run(game, patient, p =>
+                {
+                    if (!p.Stage.StartsWith("Waiting for Dropbox") || ++arrived > 3) return;
+                    string text = "late-" + arrived;
+                    // Well within the half second that the update waits each time.
+                    System.Threading.Tasks.Task.Delay(150).ContinueWith(done => Put(source, @"Data\late.dat", text));
+                }, None);
+                Check(arrived == 4 && clock.ElapsedMilliseconds >= 2000 && Packed(@"Data\test.dat") == "Data-first" && Packed(@"Data\late.dat") == "late-3" && !Run().Changed);
+                File.Delete(Path.Combine(source, @"Data\late.dat"));
+                Run();
+            });
+            Test("Backup files in the source are not installed", () =>
+            {
+                Put(source, @"Art\W3D\test.W3D.bak", "x");
+                Put(source, "notes.bak", "x");
+                Check(Run().Updated.Count == 0 && Packed(@"Art\W3D\test.W3D.bak") == null && !Exists("notes.bak") && !Run().Changed);
             });
             Test("A cancelled update changes nothing", () =>
             {
@@ -277,7 +335,7 @@ namespace Contra.DevSync.Tests
         private static UpdateOutcome Watch(out long read, out long copied, bool fresh = false)
         {
             var bytes = new Dictionary<string, long> { { "Checking local update", 0 }, { "Preparing update", 0 } };
-            var outcome = FolderSync.Run(game, Settings(), p => { if (p.IsTransfer) bytes[p.Stage] = p.Completed; }, None, fresh: fresh);
+            var outcome = FolderSync.Run(game, Settings(), p => { if (bytes.ContainsKey(p.Stage)) bytes[p.Stage] = p.Completed; }, None, fresh: fresh);
             read = bytes["Checking local update"];
             copied = bytes["Preparing update"];
             return outcome;
@@ -299,7 +357,7 @@ namespace Contra.DevSync.Tests
             {
                 Put(source, @"Data\test.dat", "Data, now longer");
                 var outcome = Watch(out read, out copied);
-                Check(read == 16 && copied == 16 && outcome.UpdatedCount == 1 && outcome.RemovedCount == 0);
+                Check(read == 16 && copied == 16 && outcome.Updated.Count == 1 && outcome.Removed.Count == 0);
                 Check(Packed(@"Data\test.dat") == "Data, now longer" && Packed(@"Data\second.dat") == "second-v1" && Packed(@"Art\test.dat") == "Art-v1");
             });
             Test("Files dropped from the source leave the archive and the game folder", () =>
@@ -307,7 +365,7 @@ namespace Contra.DevSync.Tests
                 File.Delete(Path.Combine(source, @"Data\second.dat"));
                 File.Delete(Path.Combine(source, "Changelog.txt"));
                 var outcome = Watch(out read, out copied);
-                Check(read == 0 && copied == 0 && outcome.UpdatedCount == 0 && outcome.RemovedCount == 2);
+                Check(read == 0 && copied == 0 && outcome.Updated.Count == 0 && outcome.Removed.Count == 2);
                 Check(Packed(@"Data\second.dat") == null && Packed(@"Data\test.dat") == "Data, now longer" && !Exists("Changelog.txt"));
             });
             Test("A change beside the archive leaves the archive alone", () =>
@@ -315,7 +373,7 @@ namespace Contra.DevSync.Tests
                 DateTime time = File.GetLastWriteTimeUtc(Archive);
                 Put(source, "generalszh.exe", "engine-v2");
                 var outcome = Watch(out read, out copied);
-                Check(copied == 9 && outcome.UpdatedCount == 1 && Get("generalszh.exe") == "engine-v2" && File.GetLastWriteTimeUtc(Archive) == time && !Run().Changed);
+                Check(copied == 9 && outcome.Updated.Count == 1 && Get("generalszh.exe") == "engine-v2" && File.GetLastWriteTimeUtc(Archive) == time && !Run().Changed);
             });
             Test("Updating step by step gives the same archive as installing at once", () =>
             {
@@ -330,7 +388,7 @@ namespace Contra.DevSync.Tests
                 string expected = Hash(Archive);
                 uint offset = BigArchive.Read(Archive)[0].Offset;
                 using (var file = new FileStream(Archive, FileMode.Open)) { file.Position = offset; file.WriteByte(0); }
-                Check(Watch(out read, out copied).UpdatedCount == 1 && read == 0 && copied == 6 && Hash(Archive) == expected);
+                Check(Watch(out read, out copied).Updated.Count == 1 && read == 0 && copied == 6 && Hash(Archive) == expected);
             });
             Test("An archive of a kind the game does not open is built again", () =>
             {
@@ -359,17 +417,16 @@ namespace Contra.DevSync.Tests
             {
                 Put(source, @"Data\test.dat", "Data while locked");
                 using (new FileStream(Path.Combine(game, FileTransaction.AreaName, "source-files.json"), FileMode.Open, FileAccess.Read, FileShare.Read))
-                    Check(Run().UpdatedCount == 1 && Packed(@"Data\test.dat") == "Data while locked");
+                    Check(Run().Updated.Count == 1 && Packed(@"Data\test.dat") == "Data while locked");
                 Check(!Run().Changed);
             });
-            Test("After a file differs from the list, a retry reads it again", () =>
+            Test("A file that differs from the list is read again", () =>
             {
                 string art = Path.Combine(source, @"Art\test.dat");
                 DateTime time = File.GetLastWriteTimeUtc(art);
                 File.WriteAllText(art, "Art-vX");
                 File.SetLastWriteTimeUtc(art, time);
                 File.WriteAllText(Archive, "damaged");
-                Throws<UpdateException>(() => Run());
                 Check(Run().Changed && Packed(@"Art\test.dat") == "Art-vX");
             });
         }
@@ -402,7 +459,7 @@ namespace Contra.DevSync.Tests
             {
                 Put(source, LauncherSwap.ExeName, "old stock launcher");
                 var outcome = Run();
-                Check(outcome.Changed && outcome.UpdatedCount == 8 && outcome.PendingPlan == null && Get(LauncherSwap.ExeName) == "installed launcher" && !Run().Changed);
+                Check(outcome.Changed && outcome.Updated.Count == 8 && outcome.PendingPlan == null && Get(LauncherSwap.ExeName) == "installed launcher" && !Run().Changed);
             });
             Test("Neither is one the older add-on patched", () =>
             {
@@ -572,8 +629,25 @@ namespace Contra.DevSync.Tests
                 }
                 Check(Backups() == "addon-v1,addon-v3,archive,engine-v3,my notes,player's engine");
                 Check(!Run().Changed && Backups() == "addon-v1,my notes,player's engine");
-                Check(Restore().Count == 0 && Get("generalszh.exe") == "player's engine" && Get("extra.big") == "addon-v1" && !File.Exists(Archive));
+                Check(Restore().Count == 0 && Get("generalszh.exe") == "player's engine" && Get("extra.big") == "addon-v1" && Get("Changelog.txt") == "my notes" && !File.Exists(Archive));
                 Check(Backups() == "my notes,player's engine");
+            });
+            Test("A file the player puts there while Dev is on is reported, kept once and brought back", () =>
+            {
+                Start("own-files");
+                Put(game, "generalszh.exe", "player's engine");
+                Check(Run().Replaced.Count == 0);
+                foreach (string build in new[] { "my build", "my build", "my build", "my second build" })
+                {
+                    Put(game, "generalszh.exe", build);
+                    Check(Run().Replaced.SequenceEqual(new[] { "generalszh.exe" }) && Get("generalszh.exe") == "engine-v1");
+                }
+                File.WriteAllText(Archive, "edited by hand");
+                Check(Run().Replaced.SequenceEqual(new[] { Path.GetFileName(Archive) }));
+                Check(!Run().Changed && Backups() == "archive,my build,my second build,player's engine");
+                foreach (string set in Directory.GetDirectories(Path.Combine(game, FileTransaction.BackupsPath))) Directory.SetCreationTimeUtc(set, DateTime.UtcNow.AddDays(-8));
+                Check(!Run().Changed && Backups() == "my build,my second build,player's engine");
+                Check(Restore().Count == 0 && Get("generalszh.exe") == "my second build" && !File.Exists(Archive));
             });
             Test("Backups stay when it is not known what is installed", () =>
             {
@@ -783,7 +857,26 @@ namespace Contra.DevSync.Tests
                     fresh.PerformClick();
                     Check(!updater.CanLaunch && !fresh.Enabled && !Find(form, "LaunchBtn").Enabled);
                     Pump(() => updater.CanLaunch);
-                    Check(fresh.Enabled && Find(form, "LaunchBtn").Enabled && Get(FileTransaction.AreaName + @"\update.log").Contains("changed=True; fresh=True; updated=8; removed=0"));
+                    Check(fresh.Enabled && Find(form, "LaunchBtn").Enabled && Get(FileTransaction.AreaName + @"\update.log").Contains("changed=True; fresh=True; updated=8; removed=0" + Environment.NewLine + "    updated: "));
+                }
+            });
+            Test("Something new in the source is installed before the game is launched", () =>
+            {
+                using (var form = Window())
+                {
+                    var updater = new DevUpdater(form, (CheckBox)Find(form, "DevCheckBox"), game);
+                    form.Show();
+                    Check(!updater.ReadyToLaunch());
+                    var started = updater.StartAsync();
+                    Pump(() => started.IsCompleted);
+                    Check(updater.ReadyToLaunch());
+                    Put(source, @"Data\test.dat", "Data, just arrived");
+                    Check(!updater.ReadyToLaunch() && !updater.CanLaunch);
+                    Pump(() => updater.CanLaunch);
+                    Check(Packed(@"Data\test.dat") == "Data, just arrived" && updater.ReadyToLaunch());
+                    Directory.Move(source, source + "-gone");
+                    Check(updater.ReadyToLaunch());
+                    Directory.Move(source + "-gone", source);
                 }
             });
             Test("The panel keeps its place when the language is switched", () =>
