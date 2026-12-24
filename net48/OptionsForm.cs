@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
@@ -57,9 +57,6 @@ namespace Contra
             public int dmPanningHeight;
         }
 
-        // Bool that helps check if heat effects checkbox has been checked by the user and not automatically
-        bool heatEffectsCheckBoxIsClicked = false;
-
         public OptionsForm()
         {
             InitializeComponent();
@@ -90,19 +87,17 @@ namespace Contra
                 Shadows2DCheckBox.Text = "2D Тени";
                 CloudShadowsCheckBox.Text = "Тени облаков";
                 ExtraGroundLightingCheckBox.Text = "Освещение земли";
-                SmoothWaterBordersCheckBox.Text = "Ровные края воды";
+                SmoothWaterBordersCheckBox.Text = "Новая вода";
                 BehindBuildingsCheckBox.Text = "Юниты через здания";
                 ShowPropsCheckBox.Text = "Маленькие объекты";
                 ExtraAnimationsCheckBox.Text = "Дополнит. анимации";
                 DisableDynamicLODCheckBox.Text = "Откл. динам. ур. детал.";
-                HeatEffectsCheckBox.Text = "Тепловые эффекты";
+                HeatEffectsCheckBox.Text = "Шейдеры";
                 FogCheckBox.Text = "Эффект тумана";
                 LangFilterCheckBox.Text = "Языковый фильтр";
                 WaterEffectsCheckBox.Text = "Эффект воды";
-                CameraHeightLabel.Text = "Высота камеры: ?";
                 HotkeyStyleLabel.Text = "Горячие клав.";
                 LegacyHotkeysRadioButton.Text = "Оригинальный";
-                AnisoCheckBox.Text = "Анизотропная фильтрация";
                 CameosStandardRadioButton.Text = LegacyHotkeysRadioButton.Text = ControlBarStandardRadioButton.Text = "Стандарт.";
                 ControlBarLabel.Text = "Панель упр.";
                 IconQualityLabel.Text = "Кач. иконок";
@@ -118,19 +113,17 @@ namespace Contra
                 Shadows2DCheckBox.Text = "2D Тіні";
                 CloudShadowsCheckBox.Text = "Тіні хмар";
                 ExtraGroundLightingCheckBox.Text = "Освітлення землі";
-                SmoothWaterBordersCheckBox.Text = "Рівні краї води";
+                SmoothWaterBordersCheckBox.Text = "Нова вода";
                 BehindBuildingsCheckBox.Text = "Юніти через будинки";
                 ShowPropsCheckBox.Text = "Маленькі об'єкти";
                 ExtraAnimationsCheckBox.Text = "Додаткова анімація";
                 DisableDynamicLODCheckBox.Text = "Вимк. дин. рівень детал.";
-                HeatEffectsCheckBox.Text = "Теплові ефекти";
+                HeatEffectsCheckBox.Text = "Шейдери";
                 FogCheckBox.Text = "Ефект туману";
                 LangFilterCheckBox.Text = "Мовний фільтр";
                 WaterEffectsCheckBox.Text = "Водний ефект";
-                CameraHeightLabel.Text = "Висота камери: ?";
                 HotkeyStyleLabel.Text = "Гарячі клавіші";
                 LegacyHotkeysRadioButton.Text = "Оригінальний";
-                AnisoCheckBox.Text = "Анізотропна фільтрація";
                 CameosStandardRadioButton.Text = LegacyHotkeysRadioButton.Text = ControlBarStandardRadioButton.Text = "Стандарт.";
                 ControlBarLabel.Text = "Панель кер.";
                 IconQualityLabel.Text = "Якість ікон";
@@ -146,19 +139,17 @@ namespace Contra
                 Shadows2DCheckBox.Text = "2D сенки";
                 CloudShadowsCheckBox.Text = "Облачни сенки";
                 ExtraGroundLightingCheckBox.Text = "Осветление на земята";
-                SmoothWaterBordersCheckBox.Text = "Гладки водни граници";
+                SmoothWaterBordersCheckBox.Text = "Нова вода";
                 BehindBuildingsCheckBox.Text = "Единици през сгради";
                 ShowPropsCheckBox.Text = "Малки обекти";
                 ExtraAnimationsCheckBox.Text = "Допълнит. анимации";
                 DisableDynamicLODCheckBox.Text = "Изкл. дин. ниво на дет.";
-                HeatEffectsCheckBox.Text = "Топлинни ефекти";
+                HeatEffectsCheckBox.Text = "Шейдъри";
                 FogCheckBox.Text = "Мъглявинен ефект";
                 LangFilterCheckBox.Text = "Езиков филтър";
                 WaterEffectsCheckBox.Text = "Водни ефекти";
-                CameraHeightLabel.Text = "Вис. на камерата: ?";
                 HotkeyStyleLabel.Text = "Горещи клав.";
                 LegacyHotkeysRadioButton.Text = "Оригинален";
-                AnisoCheckBox.Text = "Анизотропно филтриране";
                 CameosStandardRadioButton.Text = LegacyHotkeysRadioButton.Text = ControlBarStandardRadioButton.Text = "Стандарт.";
                 ControlBarLabel.Text = "Контр. лента";
                 IconQualityLabel.Text = "Кач. на икон.";
@@ -174,19 +165,17 @@ namespace Contra
                 Shadows2DCheckBox.Text = "2D-Schatten";
                 CloudShadowsCheckBox.Text = "Schatten der Wolken";
                 ExtraGroundLightingCheckBox.Text = "Bodenbeleuchtung";
-                SmoothWaterBordersCheckBox.Text = "Glatte Wasserränder";
+                SmoothWaterBordersCheckBox.Text = "Neues Wasser";
                 BehindBuildingsCheckBox.Text = "Einheiten hinter Gebäuden";
                 ShowPropsCheckBox.Text = "Kleine Objekte";
                 ExtraAnimationsCheckBox.Text = "Zusätzliche Animation";
                 DisableDynamicLODCheckBox.Text = "Dyn. Detailebene deaktiv.";
-                HeatEffectsCheckBox.Text = "Wärmeeffekte";
+                HeatEffectsCheckBox.Text = "Shader";
                 FogCheckBox.Text = "Nebel Effekte";
                 LangFilterCheckBox.Text = "Sprache Filter";
                 WaterEffectsCheckBox.Text = "Wassereffekt";
-                CameraHeightLabel.Text = "Kamerahöhe: ?";
                 HotkeyStyleLabel.Text = "Hotkey-Stil";
                 LegacyHotkeysRadioButton.Text = "Original";
-                AnisoCheckBox.Text = "Anisotrope Filterung";
                 CameosStandardRadioButton.Text = LegacyHotkeysRadioButton.Text = ControlBarStandardRadioButton.Text = "Standard";
                 ControlBarLabel.Text = "Kontrollleiste";
                 IconQualityLabel.Text = "Cameo-Qual.";
@@ -235,12 +224,10 @@ namespace Contra
                     if (s.ToLower().Contains("heateffects = no"))
                     {
                         HeatEffectsCheckBox.Checked = false;
-                        heatEffectsCheckBoxIsClicked = false;
                     }
                     else if (s.ToLower().Contains("heateffects = yes"))
                     {
                         HeatEffectsCheckBox.Checked = true;
-                        heatEffectsCheckBoxIsClicked = false; // Yes, false
                     }
                 }
 
@@ -311,43 +298,11 @@ namespace Contra
             CameosStandardRadioButton.Checked = Properties.Settings.Default.CameosStandard;
             LeikezeHotkeysRadioButton.Checked = Properties.Settings.Default.LeikezeHotkeys;
             LegacyHotkeysRadioButton.Checked = Properties.Settings.Default.LegacyHotkeys;
-            AnisoCheckBox.Checked = Properties.Settings.Default.Anisotropic;
 
-            // Get current camera height
-            if (File.Exists("!" + MainForm.betaPrefix + "_GameData.big"))
-            {
-                try {ReadCameraHeight(File.ReadAllText("!" + MainForm.betaPrefix + "_GameData.big"));}
-                catch (IOException) {Messages.GenerateMessageBox("E_CloseGameDataP3", Globals.currentLanguage);}
-            }
-        }
-
-        private void ReadCameraHeight(string fileToRead)
-        {
-            List<string> found = new List<string>();
-            string line;
-            using (StringReader file = new StringReader(fileToRead))
-            {
-                while ((line = file.ReadLine()) != null)
-                {
-                    if (line.Contains(" MaxCameraHeight ="))
-                    {
-                        found.Add(line);
-                        line = line.Substring(0, line.IndexOf(".") + 1);
-                        line = Regex.Replace(line, @"[^\d]", "");
-                        if (AspectRatio(x, y) == "16:9")
-                        {
-                            int value;
-                            value = Convert.ToInt32(line);
-                            CameraHeightTrackBar.Value = value + 110;
-                        }
-                        else
-                        {
-                            CameraHeightTrackBar.Value = Convert.ToInt32(line);
-                        }
-                        CameraHeightLabel.Text = Messages.GenerateMessage("CameraHeightString", Globals.currentLanguage) + CameraHeightTrackBar.Value.ToString() + ".0";
-                    }
-                }
-            }
+            // Build the Game Options page and fill it in. Done last so every control the
+            // graphics page owns already exists and can be moved onto its panel.
+            BuildGameOptionsPage();
+            LoadGameOptions();
         }
 
         //**********DRAG FORM CODE START**********
@@ -402,69 +357,9 @@ namespace Contra
             WindowState = FormWindowState.Minimized;
         }
 
-        public static Tuple<int, int> getScreenResolution() => Tuple.Create(Screen.PrimaryScreen.Bounds.Width, Screen.PrimaryScreen.Bounds.Height);
-        int x = getScreenResolution().Item1;
-        int y = getScreenResolution().Item2;
-
-        public string AspectRatio(int x, int y)
-        {
-            double value = (double)x / y;
-            if (value > 1.7)
-                return "16:9";
-            else
-                return "4:3";
-        }
-
-        private void ChangeCamHeight()
-        {
-            //if (File.Exists("!!!!Contra009Final_Patch3.big") || File.Exists("!!!!Contra009Final_Patch3.ctr"))
-            //{
-                CamHeightRegexReplace("!" + MainForm.betaPrefix + "_GameData.big", "E_NotFound_GameDataP3");
-            //}
-            //else Messages.GenerateMessageBox("E_MissingFiles_CouldNotChangeCamHeight", Globals.currentLanguage);
-        }
-
-        private void CamHeightRegexReplace(string gameDataFilename, string gameDataNotFoundMsg)
-        {
-            if (File.Exists(gameDataFilename))
-            {
-                Encoding encoding = Encoding.GetEncoding("windows-1252");
-                var regex = ""; var regex2 = "";
-
-                if (AspectRatio(x, y) == "16:9")
-                {
-                    regex = Regex.Replace(File.ReadAllText(gameDataFilename, encoding),
-                        "  MaxCameraHeight = .*\r?\n",
-                        "  MaxCameraHeight = " + (CameraHeightTrackBar.Value - 110) + ".0" + " ;350.0\r\n");
-                }
-                else
-                {
-                    regex = Regex.Replace(File.ReadAllText(gameDataFilename, encoding),
-                        "  MaxCameraHeight = .*\r?\n",
-                        "  MaxCameraHeight = " + CameraHeightTrackBar.Value + ".0" + " ;350.0\r\n");
-                }
-                File.WriteAllText(gameDataFilename, regex, encoding);
-
-                if (CameraHeightTrackBar.Value > 392)
-                {
-                    regex2 = Regex.Replace(File.ReadAllText(gameDataFilename, encoding),
-                        "  DrawEntireTerrain = No\r?\n",
-                        "  DrawEntireTerrain = Yes\r\n");
-                }
-                else
-                {
-                    regex2 = Regex.Replace(File.ReadAllText(gameDataFilename, encoding),
-                        "  DrawEntireTerrain = Yes\r?\n",
-                        "  DrawEntireTerrain = No\r\n");
-                }
-                File.WriteAllText(gameDataFilename, regex2, encoding);
-            }
-            else Messages.GenerateMessageBox(gameDataNotFoundMsg, Globals.currentLanguage);
-        }
-
         private void CameraHeightTrackBar_Scroll(object sender, EventArgs e)
         {
-            CameraHeightLabel.Text = Messages.GenerateMessage("CameraHeightString", Globals.currentLanguage) + CameraHeightTrackBar.Value.ToString() + ".0";
+            UpdateCameraHeightState();
         }
 
         public void IsGeneralsRunning()
@@ -475,19 +370,6 @@ namespace Contra
                 if (genByName.Length > 0)
                     Messages.GenerateMessageBox("W_ChangesAfterGameRestart", Globals.currentLanguage);
             }
-        }
-
-        private void HeatEffectsCheckBox_CheckedChanged(object sender, EventArgs e)
-        {
-            if (!HeatEffectsCheckBox.Checked)
-                heatEffectsCheckBoxIsClicked = false;
-            else
-                heatEffectsCheckBoxIsClicked = true;
-        }
-        private void HeatEffectsCheckBox_Click(object sender, EventArgs e)
-        {
-            if (heatEffectsCheckBoxIsClicked == true)
-                Messages.GenerateMessageBox("W_BlackScreen", Globals.currentLanguage);
         }
 
         private void AcceptBtn_MouseDown(object sender, MouseEventArgs e)
@@ -548,13 +430,11 @@ namespace Contra
 
                 if (!HeatEffectsCheckBox.Checked)
                 {
-                    heatEffectsCheckBoxIsClicked = false;
                     Properties.Settings.Default.HeatEffects = false;
                     EnableDisableSettings("HeatEffects", "Yes");
                 }
                 else
                 {
-                    heatEffectsCheckBoxIsClicked = true;
                     Properties.Settings.Default.HeatEffects = true;
                     EnableDisableSettings("HeatEffects", "No");
                 }
@@ -608,14 +488,6 @@ namespace Contra
                 }
             }
             else Messages.GenerateMessageBox("E_NotFound_OptionsIni", Globals.currentLanguage);
-
-            // Apply Camera Height
-            try { ChangeCamHeight(); }
-            catch (IOException)
-            {
-                if (File.Exists("!ContraXBeta_GameData.big")) Messages.GenerateMessageBox("E_CloseGameDataP3", Globals.currentLanguage);
-            }
-            catch (Exception ex) { MessageBox.Show(ex.Message.ToString()); }
 
             // .big-file Options
             if (FogCheckBox.Checked)
@@ -675,10 +547,9 @@ namespace Contra
                 Properties.Settings.Default.LegacyHotkeys = true;
             }
 
-            // Enable ENB Series distribution for Anisotropic Filtering
-            if (AnisoCheckBox.Checked)
-                Properties.Settings.Default.Anisotropic = true;
-            else Properties.Settings.Default.Anisotropic = false;
+            // Game Options page. Written as one read/modify/write over Options.ini, and after
+            // the retail settings above so it sees their edits rather than overwriting them.
+            SaveGameOptions();
 
             IsGeneralsRunning();
             Properties.Settings.Default.Save();
@@ -752,7 +623,7 @@ namespace Contra
         {
             GraphicsInfoPictureBox.Image = Properties.Resources.comp_watbord;
             ShowGraphicsInfo(SmoothWaterBordersCheckBox.Text,
-                Messages.GenerateMessage("PerformanceEffectLow", Globals.currentLanguage),
+                Messages.GenerateMessage("PerformanceEffectMedium", Globals.currentLanguage),
                 Messages.GenerateMessage("SmoothWaterBordersDescription", Globals.currentLanguage));
         }
         private void BehindBuildingsCheckBox_MouseHover(object sender, EventArgs e)
@@ -810,14 +681,6 @@ namespace Contra
                 Messages.GenerateMessage("PerformanceEffectNone", Globals.currentLanguage),
                 Messages.GenerateMessage("LangFilterDescription", Globals.currentLanguage));
         }
-        private void AnisoCheckBox_MouseHover(object sender, EventArgs e)
-        {
-            GraphicsInfoPictureBox.Image = Properties.Resources.comp_aniso;
-            ShowGraphicsInfo(AnisoCheckBox.Text,
-                Messages.GenerateMessage("PerformanceEffectLow", Globals.currentLanguage),
-                Messages.GenerateMessage("AnisoDescription", Globals.currentLanguage));
-        }
-
         private void ExtraBuildingPropsCheckBox_MouseHover(object sender, EventArgs e)
         {
             GraphicsInfoPictureBox.Image = Properties.Resources.comp_extraprops;
@@ -912,20 +775,9 @@ namespace Contra
             NoPreviewText.Visible = true;
         }
 
-        private void ControlBarProRadioButton_CheckedChanged(object sender, EventArgs e)
+        private void GameOptionsTabButton_Click(object sender, EventArgs e)
         {
-            RadioButton rb = sender as RadioButton;
-            if (rb != null && rb.Checked)
-            {
-                if (!MainForm.isGentoolInstalled("d3d8.dll") || MainForm.isGentoolOutdated("d3d8.dll", 85))
-                {
-                    DialogResult dialogResult = MessageBox.Show(Messages.GenerateMessage("W_GenToolNotInstalledOrNotUpToDate", Globals.currentLanguage),
-                    Messages.GenerateMessage("Warning", Globals.currentLanguage), MessageBoxButtons.YesNoCancel, MessageBoxIcon.Warning);
-                    if (dialogResult == DialogResult.Yes)
-                        MainForm.Url_open("https://www.gentool.net/");
-                    return;
-                }
-            }
+
         }
     }
 }

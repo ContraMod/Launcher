@@ -50,20 +50,6 @@ namespace Contra
                 "World Builder не бе намерен.",
                 "World Builder wurde nicht gefunden."),
 
-            ["E_NotFound_GameDataP3"] = lang => ChooseByLanguage(lang,
-                "\"!ContraXBeta_GameData.big\" file not found!",
-                "Файл \"!ContraXBeta_GameData.big\" не найден!",
-                "Файл \"!ContraXBeta_GameData.big\" не знайдений!",
-                "Файлът \"!ContraXBeta_GameData.big\" не беше намерен!",
-                "\"!ContraXBeta_GameData.big\" nicht gefunden!"),
-
-            ["E_CloseGameDataP3"] = lang => ChooseByLanguage(lang,
-                "Please close !ContraXBeta_GameData.big in order to change camera height.",
-                "Пожалуйста, закройте !ContraXBeta_GameData.big, чтобы изменить высоту камеры.",
-                "Будь ласка, закрийте !ContraXBeta_GameData.big, щоб змінити висоту камери.",
-                "Моля, затворете !ContraXBeta_GameData.big, за да промените височината на камерата.",
-                "Bitte schließen Sie !ContraXBeta_GameData.big, um die Kamerahöhe zu ändern."),
-
             ["E_InvalidRes"] = lang => ChooseByLanguage(lang,
                 "This resolution is not valid.",
                 "Это разрешение экрана не является действительным.",
@@ -77,13 +63,6 @@ namespace Contra
                 "Зміни набудуть чинності після перезапуску гри.",
                 "Промените ще влязат в сила след рестартиране на играта.",
                 "Änderungen werden nach dem Neustart des Spiels wirksam."),
-
-            ["W_BlackScreen"] = lang => ChooseByLanguage(lang,
-                "Heat Effects are known to cause black screen in the game on certain systems. If you get this problem, turn this setting off.",
-                "Известно, что тепловые эффекты вызывают черный экран в игре на некоторых системах. Если у вас возникла эта проблема, отключите этот параметр.",
-                "Відомо, що теплові ефекти викликають чорний екран у грі на певних системах. Якщо у вас виникла ця проблема, вимкніть це налаштування.",
-                "Известно е, че топлинните ефекти причиняват черен екран в играта на определени системи. Ако имате този проблем, изключете тази настройка.",
-                "Es ist bekannt, dass Hitzeeffekte auf bestimmten Systemen einen schwarzen Bildschirm im Spiel verursachen. Wenn dieses Problem auftritt, schalten Sie diese Einstellung aus."),
 
             ["W_WBCouldNotUnloadMod"] = lang => ChooseByLanguage(lang,
                 "Mod files could not be unloaded since they are currently in use by World Builder. If you want to unload mod files, close World Builder and run the launcher again. Closing the launcher anyway.",
@@ -191,7 +170,12 @@ namespace Contra
                 "Показва по-подробно осветление\nна земята.",
                 "Zeigt eine detailliertere Bodenbeleuchtung."),
             
-            ["SmoothWaterBordersDescription"] = lang => ChooseByLanguage(lang, "Smoothens water borders along the shores.", "Сглаживает границы воды.", "Згладжує межі води.", "Изглажда водните граници.", "Glättet Wasserränder."),
+            ["SmoothWaterBordersDescription"] = lang => ChooseByLanguage(lang,
+                "Water moves in waves, catches the sun\nand shadows, and shows the seabed.\nOff shows the old, faster flat water.",
+                "Вода с волнами, бликами, тенями\nи видимым дном. Выкл. - старая\nплоская вода, она быстрее.",
+                "Вода з хвилями, відблисками, тінями\nта видимим дном. Вимк. - стара\nпласка вода, вона швидша.",
+                "Вода с вълни, слънчеви отблясъци,\nсенки и видимо дъно. Изкл. - старата\nплоска вода, която е по-бърза.",
+                "Wasser mit Wellen, Sonnenglanz,\nSchatten und sichtbarem Grund. Aus ist\ndas alte flache Wasser, und schneller."),
             
             ["BehindBuildingsDescription"] = lang => ChooseByLanguage(lang, 
                 "Shows the silhouettes of units\nbehind buildings.",
@@ -217,11 +201,11 @@ namespace Contra
                 "Deaktiviert die automatische\nDetailanpassung. Deaktivieren Sie für\neine bessere Leistung."),
             
             ["HeatEffectsDescription"] = lang => ChooseByLanguage(lang, 
-                "Distorts the space around\nhot particle effects.",
-                "Искажает пространство вокруг\nэффектов горячих частиц.",
-                "Спотворює простір навколо ефектів\nгарячих частинок.",
-                "Изкривява пространството около\nефектите на горещи частици.",
-                "Verzerrt den Raum um\nheiße Partikeleffekte."),
+                "Heat shimmer around fire and jets,\nbent light in shockwaves and jammers.\nTurn off for better performance.",
+                "Дрожание воздуха у огня, искажения\nот ударных волн и глушилок.\nОтключите для производительности.",
+                "Тремтіння повітря біля вогню,\nспотворення від ударних хвиль і\nглушилок. Вимкніть для швидкості.",
+                "Трептене край огън и двигатели,\nизкривяване от ударни вълни и\nзаглушители. Изключете за скорост.",
+                "Hitzeflimmern um Feuer, Verzerrung\ndurch Druckwellen und Störsender.\nFür mehr Leistung ausschalten."),
             
             ["FogDescription"] = lang => ChooseByLanguage(lang, 
                 "Adds a gradient layer on the screen\ndepending on the map conditions.",
@@ -390,21 +374,8 @@ namespace Contra
                 "Предпочитанията за глас, език и горещи клавиши може да не се заредят правилно, тъй като World Builder е стартиран.\n\nИскате ли да стартирате играта все пак?",
                 "Stimmen der Einheit, Spielsprache und Hotkey-Einstellungen werden möglicherweise nicht richtig geladen, da World Builder ausgeführt wird.\n\nMöchten Sie das Spiel trotzdem starten?"),
             
-            ["W_GenToolNotInstalledOrNotUpToDate"] = lang => ChooseByLanguage(lang, 
-                "GenTool is not installed or not up to date. That means you will have a black line behind the Control Bar Pro.\n\nWould you like to visit https://www.gentool.net/ and install the latest version?\nIf not, we recommend you to select a different control bar for its proper display.",
-                "GenTool не установлен или не обновлен. Это означает, что вы увидите черную линию за панелью управления Pro.\n\nХотите посетить https://www.gentool.net/ и установить последнюю версию?\nЕсли нет, мы рекомендуем вам выбрать другую панель управления для ее правильного отображения.",
-                "GenTool не встановлено або не оновлено. Це означає, що ви побачите чорну лінію позаду Control Bar Pro.\n\nБажаєте відвідати https://www.gentool.net/ і встановити останню версію?\nЯкщо ні, рекомендуємо вибрати іншу панель керування для її належного відображення.",
-                "GenTool не е инсталиран или не е обновен. Това означава, че ще виждате черна линия зад Control Bar Pro.\n\nЖелаете ли да посетите https://www.gentool.net/ и да инсталирате последната версия?\nВ противен случай, препоръчваме Ви да изберете друга контролна лента за правилното й изображение.",
-                "GenTool ist nicht installiert oder nicht auf dem neuesten Stand. Das bedeutet, dass Sie hinter der Control Bar Pro eine schwarze Linie haben.\n\nMöchten Sie https://www.gentool.net/ besuchen und die neueste Version installieren?\nnWenn nicht, empfehlen wir Ihnen, für die korrekte Anzeige eine andere Steuerleiste auszuwählen."),
             
             ["I_GeneralsAlreadyRunning"] = lang => ChooseByLanguage(lang, "Generals.exe is already running.", "Generals.exe уже запущен.", "Generals.exe вже працює.", "Generals.exe е вече стартиран.", "Generals.exe ist bereits gestartet."),
-            
-            ["I_Patch1NotFound"] = lang => ChooseByLanguage(lang,
-                "Contra X Beta 2 Patch 1 is not installed.\n\nThis patch contains important updates and fixes for Contra X Beta 2.\n\nWould you like to visit the downloads page to get the latest patch?",
-                "Contra X Beta 2 Patch 1 не установлен.\n\nЭтот патч содержит важные обновления и исправления для Contra X Beta 2.\n\nХотите ли вы посетить страницу загрузок, чтобы получить последний патч?",
-                "Contra X Beta 2 Patch 1 не встановлений.\n\nЦей патч містить важливі оновлення та виправлення для Contra X Beta 2.\n\nЧи хочете ви відвідати сторінку завантажень, щоб отримати останній патч?",
-                "Contra X Beta 2 Patch 1 не е инсталиран.\n\nТози патч съдържа важни актуализации и корекции за Contra X Beta 2.\n\nИскате ли да посетите страницата за изтегляне, за да получите най-новия патч?",
-                "Contra X Beta 2 Patch 1 ist nicht installiert.\n\nDieser Patch enthält wichtige Updates und Fehlerbehebungen für Contra X Beta 2.\n\nMöchten Sie die Download-Seite besuchen, um den neuesten Patch zu erhalten?")
         };
 
         public static void GenerateMessageBox(string type, string lang)

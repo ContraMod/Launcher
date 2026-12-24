@@ -28,6 +28,10 @@ jobs:
       # Debug build
       #   run: dotnet publish -r win-x64 --self-contained=false /p:PublishTrimmed=false netcore
 
+      # On net48, like the launcher in the releases.
+      - name: Test the Dev updater
+        run: dotnet run --project tests/DevSync.Tests -c Release -f net48
+
       - name: Build & Publish
         run: dotnet publish -r win-x64 --configuration Release netcore
 
